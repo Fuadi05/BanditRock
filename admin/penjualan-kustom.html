@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penjualan - Syarif Art Stone Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="sidebar-logo">
+        <div style="width:36px; height:36px; background: var(--primary); color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink:0;"><i data-lucide="layers" style="color: white; width:20px; height:20px;"></i></div> 
+        <span>Syarif Art Stone</span>
+      </a>
+    </div>
+    
+    <div class="sidebar-menu">
+      <div class="menu-group">
+        <div class="menu-label">Menu Utama</div>
+        <a href="index.html" class="menu-item"><i data-lucide="home"></i> Dasbor</a>
+        <div class="menu-item has-dropdown open active">
+          <i data-lucide="shopping-cart"></i> Penjualan Produk <i data-lucide="chevron-down" class="dropdown-icon"></i>
+        </div>
+        <div class="submenu open">
+          <a href="penjualan.html" class="submenu-item active">Biasa</a>
+          <a href="penjualan-kustom.html" class="submenu-item">Kustom</a>
+        </div>
+        <a href="laporan.html" class="menu-item"><i data-lucide="star"></i> Laporan</a>
+      </div>
+      
+      <div class="menu-group">
+        <div class="menu-label">Produk</div>
+        <a href="tambah-order-kustom.html" class="menu-item"><i data-lucide="plus-circle"></i> Tambah Order Kustom</a>
+        <a href="tambah-produk.html" class="menu-item"><i data-lucide="plus-circle"></i> Tambah Produk</a>
+        <a href="produk.html" class="menu-item"><i data-lucide="box"></i> Daftar Produk</a>
+      </div>
+      
+      <div class="menu-group">
+        <div class="menu-label">Admin</div>
+        <a href="profil.html" class="menu-item"><i data-lucide="user"></i> Profil</a>
+        <a href="login.html" onclick="logoutAdmin(event)" id="btn-logout" class="menu-item"><i data-lucide="log-out"></i> Keluar</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <h1 class="page-title">Penjualan Produk Kustom</h1>
+      <div class="topbar-right">
+        <button class="notif-btn">
+          <i data-lucide="bell"></i>
+          <span class="notif-badge" id="order-count-badge">0</span>
+        </button>
+        <div class="avatar">A</div>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="card" style="padding: 0;">
+        <div class="tabs" style="margin-bottom: 0; padding: 8px 16px 0;">
+          <div class="tab-item active" onclick="setFilter('all', this)">Semua</div>
+          <div class="tab-item" onclick="setFilter('waiting_verification', this)">Konfirmasi</div>
+          <div class="tab-item" onclick="setFilter('paid', this)">Disetujui</div>
+          <div class="tab-item" onclick="setFilter('processing', this)">Diproses</div>
+          <div class="tab-item" onclick="setFilter('shipped', this)">Dikirim</div>
+          <div class="tab-item" onclick="setFilter('completed', this)">Selesai</div>
+          <div class="tab-item" onclick="setFilter('cancelled', this)">Dibatalkan</div>
+        </div>
+
+        <div class="table-wrapper" style="border: none; border-radius: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID ORDER</th>
+   <th>PELANGGAN</th>
+   <th>PRODUK</th>
+   <th>TGL</th>
+   <th>NO. TELEPON</th>
+   <th>STATUS</th>
+   <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="sales-table-body">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        
+        <div style="padding: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 13px;">
+          <div>Menampilkan <span id="showing-rows">0</span> dari <span id="total-rows">0</span> pesanan</div>
+        </div>
+
+      </div>
+    </div>
+    
+    <!-- Transaction Detail Modal -->
+    <div id="receipt-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
+      
+      <div style="background: white; width: 100%; max-width: 600px; border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); margin: auto;">
+        
+        <!-- Header -->
+        <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC;">
+          <div>
+            <h2 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--text-color);" id="modal-order-id">Detail Pesanan</h2>
+            <span id="modal-order-date" style="font-size: 12px; color: var(--text-muted);"></span>
+          </div>
+          <button onclick="closeReceipt()" style="background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 4px;">
+            <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+          </button>
+        </div>
+
+        <!-- Receipt Content -->
+        <div style="padding: 24px; max-height: 75vh; overflow-y: auto;">
+          
+          <!-- Buyer Info -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F1F5F9; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px;">
+            <div>
+              <div style="color: var(--text-muted); font-weight: 600;">NAMA PEMBELI</div>
+              <div id="modal-buyer-name" style="font-weight: 700; color: var(--text-color); margin-top: 2px;">-</div>
+            </div>
+            <div>
+              <div style="color: var(--text-muted); font-weight: 600;">NO. TELEPON</div>
+              <div id="modal-buyer-phone" style="font-weight: 700; color: var(--text-color); margin-top: 2px;">-</div>
+            </div>
+          </div>
+
+          <!-- Items Purchased -->
+          <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;">Produk Dipesan</h3>
+            <div id="modal-items-list" style="border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;"></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 16px; background: #F8FAFC; border-top: 1px solid var(--border-color); font-weight: 800; font-size: 15px; color: var(--text-color);">
+              <span>TOTAL TAGIHAN</span>
+              <span id="modal-total-amount">Rp 0</span>
+            </div>
+          </div>
+
+          <!-- Payment Verification Section -->
+          <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: #FFF; margin-bottom: 20px;">
+            <h3 style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="credit-card" style="width:16px; height:16px; color: var(--primary);"></i> Bukti Transfer Pembayaran
+            </h3>
+            <div id="payment-info-box"></div>
+          </div>
+
+          <!-- Update Order Status Controls -->
+          <div style="background: #F8FAFC; border-radius: 8px; padding: 16px; border: 1px solid var(--border-color);">
+            <h3 style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;">Ubah Status Pesanan</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="action-buttons-group">
+              <button onclick="updateOrderStatus('paid')" style="padding: 8px 14px; background: #10B981; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">✅ Setujui (Lunas)</button>
+              <button onclick="updateOrderStatus('processing')" style="padding: 8px 14px; background: #6366F1; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">⚙️ Diproses</button>
+              <button onclick="updateOrderStatus('shipped')" style="padding: 8px 14px; background: #14B8A6; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">🚚 Dikirim</button>
+              <button onclick="updateOrderStatus('completed')" style="padding: 8px 14px; background: #059669; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">🏁 Selesai</button>
+              <button onclick="updateOrderStatus('cancelled')" style="padding: 8px 14px; background: #EF4444; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">❌ Batalkan</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="js/admin.js"></script>
+  <script>
+    window.allOrders = [];
+    window.currentFilter = 'all';
+    window.activeOrderId = null;
+
+    const statusBadgeMap = {
+      'pending_payment': { label: 'Menunggu Bayar', style: 'background: #FEF3C7; color: #D97706; padding: 4px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px;' },
+      'waiting_verification': { label: 'Konfirmasi (Verifikasi)', style: 'background: #DBEAFE; color: #1D4ED8; padding: 4px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px;' },
+      'paid': { label: 'Disetujui (Lunas)', style: 'background: #D1FAE5; color: #059669; padding: 4px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px;' },
+      'processing': { label: 'Diproses', style: 'background: #E0E7FF; color: #4338CA; padding: 4px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px;' },
+      'shipped': { label: 'Dikirim', style: 'background: #CCFBF1; color: #0F766E; padding: 4px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px;' },
+      'completed': { label: 'Selesai', style: 'background: #D1FAE5; color: #047857; padding: 4px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px;' },
+      'cancelled': { label: 'Dibatalkan', style: 'background: #FEE2E2; color: #DC2626; padding: 4px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px;' }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSales();
+    });
+
+    function setFilter(status, tabEl) {
+      window.currentFilter = status;
+      document.querySelectorAll('.tabs .tab-item').forEach(t => t.classList.remove('active'));
+      if (tabEl) tabEl.classList.add('active');
+      renderFilteredOrders();
+    }
+
+    async function renderSales() {
+      const tbody = document.getElementById('sales-table-body');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:32px;">Memuat data...</td></tr>';
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/custom-orders`, {
+          headers: authHeaders()
+        });
+        const json = await res.json();
+        if (handleApiAuthError(res, json)) return;
+
+        if (!json.success || !json.data) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:32px;">Gagal memuat data</td></tr>';
+          return;
+        }
+
+        window.allOrders = json.data;
+        document.getElementById('total-rows').textContent = window.allOrders.length;
+        document.getElementById('order-count-badge').textContent = window.allOrders.filter(o => o.status === 'waiting_verification').length;
+
+        renderFilteredOrders();
+      } catch (err) {
+        console.error('Gagal memuat pesanan:', err);
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--danger);">Gagal terhubung ke server</td></tr>';
+      }
+    }
+
+    function renderFilteredOrders() {
+      const tbody = document.getElementById('sales-table-body');
+      let orders = window.allOrders;
+
+      if (window.currentFilter !== 'all') {
+        orders = orders.filter(o => o.status === window.currentFilter);
+      }
+
+      document.getElementById('showing-rows').textContent = orders.length;
+
+      if (orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:32px; color: var(--text-muted);">Tidak ada pesanan kustom dalam kategori ini.</td></tr>';
+        return;
+      }
+
+      let html = '';
+      orders.forEach(o => {
+        const tgl = new Date(o.created_at).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'});
+        const badgeInfo = statusBadgeMap[o.status] || { label: o.status, style: 'background: #E2E8F0; color: #475569; padding: 4px 10px; border-radius: 9999px;' };
+        const shortId = o.id.split('-')[0]; // using UUID short
+
+        html += `
+          <tr>
+            <td title="${o.id}"><strong>...${o.id.substring(o.id.length - 6)}</strong></td>
+            <td>${o.nama_pembeli}</td>
+            <td>${o.nama_produk}</td>
+            <td>${tgl}</td>
+            <td>${o.telepon}</td>
+            <td><span style="${badgeInfo.style}">${badgeInfo.label}</span></td>
+            <td>
+              <button onclick="viewDetails('${o.id}')" style="border:none; background:none; cursor:pointer; color:var(--primary); font-weight:700;">Lihat Detail</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function viewDetails(orderId) {
+      window.activeOrderId = orderId;
+      const order = window.allOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById('modal-order-id').textContent = `Order Kustom: ...${order.id.substring(order.id.length - 6)}`;
+      document.getElementById('modal-order-date').textContent = new Date(order.created_at).toLocaleString('id-ID');
+      document.getElementById('modal-buyer-name').textContent = order.nama_pembeli;
+      document.getElementById('modal-buyer-phone').textContent = order.telepon;
+      document.getElementById('modal-total-amount').textContent = 'Kustom (Negosiasi)';
+
+      const itemsContainer = document.getElementById('modal-items-list');
+      itemsContainer.innerHTML = `
+        <div style="padding: 10px 16px; border-bottom: 1px solid var(--border-color); font-size: 13px;">
+          <strong>Nama Produk:</strong> ${order.nama_produk}
+        </div>
+        <div style="padding: 10px 16px; border-bottom: 1px solid var(--border-color); font-size: 13px;">
+          <strong>Deskripsi:</strong> ${order.deskripsi || '-'}
+        </div>
+        <div style="padding: 10px 16px; border-bottom: 1px solid var(--border-color); font-size: 13px;">
+          <strong>Alamat:</strong> ${order.alamat_lengkap}<br>
+          ${order.desa}, ${order.kecamatan}, ${order.kabupaten}, ${order.provinsi}
+        </div>
+        <div style="padding: 10px 16px; font-size: 13px;">
+          <strong>Lokasi Peta:</strong><br>
+          <a href="https://www.google.com/maps/search/?api=1&query=${order.lat},${order.lng}" target="_blank" style="color:var(--primary); font-weight:bold;">📍 Buka di Google Maps</a>
+        </div>
+      `;
+
+      document.getElementById('payment-info-box').innerHTML = '<p style="font-size: 13px; color: var(--text-muted); margin: 0;">(Tidak ada info pembayaran untuk pemesanan kustom awal)</p>';
+
+      document.getElementById('receipt-modal').style.display = 'flex';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function updateOrderStatus(newStatus) {
+      if (!window.activeOrderId) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/custom-orders/${window.activeOrderId}/status`, {
+          method: 'PUT',
+          headers: authHeaders(),
+          body: JSON.stringify({ status: newStatus })
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          closeReceipt();
+          await renderSales();
+        } else {
+          alert('Gagal memperbarui status: ' + (json.message || 'Error'));
+        }
+      } catch (err) {
+        console.error('Error updating order status:', err);
+        alert('Gagal terhubung ke server');
+      }
+    }
+
+    function closeReceipt() {
+      document.getElementById('receipt-modal').style.display = 'none';
+      window.activeOrderId = null;
+    }
+  </script>
+</body>
+</html>
