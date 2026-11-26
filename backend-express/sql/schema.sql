@@ -92,7 +92,8 @@ CREATE TABLE IF NOT EXISTS public.admins (
   username      VARCHAR(100) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   whatsapp      VARCHAR(30) DEFAULT '6287846725184',
-  avatar_url    TEXT
+  avatar_url    TEXT,
+  token_version INTEGER NOT NULL DEFAULT 1
 );
 
 -- ==================

@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Admin Login - Syarif Art Stone</title>
-  <link rel="stylesheet" href="css/admin.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/admin.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     body {
       display: flex;
@@ -56,18 +57,18 @@
     <form id="login-form">
       <div class="error-msg" id="error-msg">Nama Pengguna atau Kata Sandi salah!</div>
       <div class="form-group" style="text-align: left;">
-        <label>Nama Pengguna</label>
-        <input type="text" id="username" class="form-control" required>
+        <label for="username">Nama Pengguna</label>
+        <input type="text" id="username" class="form-control" autocomplete="username" required>
       </div>
       <div class="form-group" style="text-align: left; margin-bottom: 24px;">
-        <label>Kata Sandi</label>
-        <input type="password" id="password" class="form-control" required>
+        <label for="password">Kata Sandi</label>
+        <input type="password" id="password" class="form-control" autocomplete="current-password" required>
       </div>
       <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 12px;">Masuk ke Panel</button>
     </form>
   </div>
 
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=5"></script>
   <script>
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();

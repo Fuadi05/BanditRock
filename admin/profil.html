@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Profil - Syarif Art Stone Admin</title>
-  <link rel="stylesheet" href="css/admin.css?v=4">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/admin.css?v=5">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <!-- Sidebar Navigation -->
@@ -74,11 +75,11 @@
             
             <!-- Left Avatar Container -->
             <div style="position: relative; width: 110px; height: 110px; flex-shrink: 0; margin-right: 16px;">
-              <img id="profile-avatar-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" alt="Avatar Admin" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #F1F5F9; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+              <img id="profile-avatar-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Crect width='110' height='110' fill='%23e2e8f0'/%3E%3Ccircle cx='55' cy='42' r='18' fill='%2394a3b8'/%3E%3Cpath d='M22 98c4-18 18-28 33-28s29 10 33 28' fill='%2394a3b8'/%3E%3C/svg%3E" alt="Avatar Admin" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #F1F5F9; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
               <label for="avatar-input" style="position: absolute; bottom: 2px; right: 2px; background: #2563EB; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Ubah Foto Profil">
                 <i data-lucide="pencil" style="width: 14px; height: 14px;"></i>
               </label>
-              <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
+              <input type="file" id="avatar-input" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handleAvatarUpload(event)">
               <input type="hidden" id="admin-avatar-url" value="">
             </div>
 
@@ -87,7 +88,7 @@
               
               <div>
                 <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Your Name</label>
-                <input type="text" id="admin-username" class="form-control" placeholder="Nama Admin" required style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
+                <input type="text" id="admin-username" class="form-control" placeholder="Nama Admin" autocomplete="username" required style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
               </div>
 
               <div>
@@ -95,14 +96,19 @@
                 <input type="text" id="admin-wa" class="form-control" placeholder="+62 878-4672-5184" required style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
               </div>
 
-              <div>
-                <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Password Baru (Opsional)</label>
-                <input type="password" id="admin-password" class="form-control" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
+              <div style="grid-column: 1 / -1;">
+                <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Password Saat Ini (Wajib diisi jika ingin mengubah password)</label>
+                <input type="password" id="admin-current-password" class="form-control" autocomplete="current-password" placeholder="Masukkan password saat ini" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
               </div>
 
               <div>
-                <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Konfirmasi Password</label>
-                <input type="password" id="admin-confirm-password" class="form-control" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
+                <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Password Baru (Opsional, min. 8 karakter)</label>
+                <input type="password" id="admin-password" class="form-control" autocomplete="new-password" placeholder="Minimal 8 karakter" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
+              </div>
+
+              <div>
+                <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Konfirmasi Password Baru</label>
+                <input type="password" id="admin-confirm-password" class="form-control" autocomplete="new-password" placeholder="Ulangi password baru" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
               </div>
 
             </div>
@@ -123,7 +129,7 @@
     </div>
   </main>
 
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=5"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       await loadProfileData();
@@ -152,9 +158,10 @@
         const json = await res.json();
         if (handleApiAuthError(res, json)) return;
 
-        if (json.success && json.url) {
-          document.getElementById('profile-avatar-img').src = json.url;
-          document.getElementById('admin-avatar-url').value = json.url;
+        const safeUploadedUrl = sanitizeUrl(json.url, '');
+        if (json.success && safeUploadedUrl) {
+          document.getElementById('profile-avatar-img').src = safeUploadedUrl;
+          document.getElementById('admin-avatar-url').value = safeUploadedUrl;
           showAlert('Foto profil berhasil diunggah! Klik Save untuk menyimpan.', 'success');
         } else {
           showAlert(json.message || 'Gagal mengunggah foto profil.', 'error');
@@ -177,14 +184,15 @@
           document.getElementById('admin-username').value = json.data.username || '';
           document.getElementById('admin-wa').value = json.data.whatsapp || '6287846725184';
           
-          if (json.data.avatar_url) {
-            document.getElementById('profile-avatar-img').src = json.data.avatar_url;
-            document.getElementById('admin-avatar-url').value = json.data.avatar_url;
+          const safeAvatar = sanitizeUrl(json.data.avatar_url, '');
+          if (safeAvatar) {
+            document.getElementById('profile-avatar-img').src = safeAvatar;
+            document.getElementById('admin-avatar-url').value = safeAvatar;
           }
 
           if (document.getElementById('topbar-avatar')) {
-            if (json.data.avatar_url) {
-              document.getElementById('topbar-avatar').innerHTML = `<img src="${escapeHtml(json.data.avatar_url)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+            if (safeAvatar) {
+              document.getElementById('topbar-avatar').innerHTML = `<img src="${escapeHtml(safeAvatar)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
               document.getElementById('topbar-avatar').style.background = 'transparent';
             } else {
               document.getElementById('topbar-avatar').textContent = (json.data.username || 'A').charAt(0).toUpperCase();
@@ -199,9 +207,10 @@
     async function saveProfileData() {
       const username = document.getElementById('admin-username').value.trim();
       const whatsapp = document.getElementById('admin-wa').value.trim();
+      const current_password = document.getElementById('admin-current-password').value;
       const password = document.getElementById('admin-password').value;
       const confirmPassword = document.getElementById('admin-confirm-password').value;
-      const avatar_url = document.getElementById('admin-avatar-url').value;
+      const avatar_url = sanitizeUrl(document.getElementById('admin-avatar-url').value, '');
       const alertBox = document.getElementById('alert-box');
       const btnSave = document.getElementById('btn-save-profile');
 
@@ -211,12 +220,16 @@
       }
 
       if (password || confirmPassword) {
+        if (!current_password) {
+          showAlert('Masukkan Password Saat Ini untuk mengubah password.', 'error');
+          return;
+        }
         if (password !== confirmPassword) {
           showAlert('Password dan Konfirmasi Password tidak cocok.', 'error');
           return;
         }
-        if (password.length < 4) {
-          showAlert('Password minimal 4 karakter.', 'error');
+        if (password.length < 8) {
+          showAlert('Password baru minimal 8 karakter.', 'error');
           return;
         }
       }
@@ -232,6 +245,7 @@
           body: JSON.stringify({
             username,
             whatsapp,
+            current_password: password ? current_password : undefined,
             password: password || undefined,
             avatar_url: avatar_url || undefined
           })
@@ -240,7 +254,8 @@
         if (handleApiAuthError(res, json)) return;
 
         if (json.success) {
-          showAlert('âœ… Profil berhasil diperbarui!', 'success');
+          showAlert('Profil berhasil diperbarui!', 'success');
+          document.getElementById('admin-current-password').value = '';
           document.getElementById('admin-password').value = '';
           document.getElementById('admin-confirm-password').value = '';
 

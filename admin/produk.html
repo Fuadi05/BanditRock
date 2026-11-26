@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Daftar Produk - Syarif Art Stone Admin</title>
-  <link rel="stylesheet" href="css/admin.css?v=4">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/admin.css?v=5">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <!-- Sidebar Navigation -->
@@ -101,9 +102,27 @@
     </div>
   </main>
 
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=5"></script>
   <script>
+    const PRODUCT_PLACEHOLDER_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23f1f5f9'/%3E%3C/svg%3E";
+
     document.addEventListener('DOMContentLoaded', async () => {
+      const tbody = document.getElementById('product-table-body');
+      if (tbody) {
+        tbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+          if (!id) return;
+          if (action === 'toggle') {
+            toggleStatus(id, btn.dataset.next === 'true');
+          } else if (action === 'delete') {
+            deleteProduct(id);
+          }
+        });
+      }
+
       try {
         const res = await fetch(`${API_BASE}/admin/produk`, { headers: authHeaders() });
         const json = await res.json();
@@ -141,25 +160,26 @@
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">Tidak ada produk yang cocok</td></tr>';
       } else {
         tbody.innerHTML = products.map(p => {
-          const isActive = p.is_active !== false; // Default true
+          const isActive = p.is_active !== false;
           const badgeClass = isActive ? 'disetujui' : 'ditolak';
           const badgeText = isActive ? 'Aktif' : 'Nonaktif';
           const safeId = escapeHtml(p.id);
+          const safeImg = sanitizeUrl(p.image_url, '') || PRODUCT_PLACEHOLDER_SVG;
           return `
           <tr>
             <td><input type="checkbox"></td>
             <td style="display:flex; align-items:center; gap:12px; font-weight:600;">
-              <img src="${escapeHtml(p.image_url || 'https://via.placeholder.com/40')}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+              <img src="${escapeHtml(safeImg)}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
               <span>${escapeHtml(p.nama)}</span>
             </td>
             <td>${escapeHtml(p.kategori || '-')}</td>
             <td style="font-weight:700; color:var(--primary);">${formatRpAdmin(p.harga_min)}</td>
             <td>
-              <button onclick="toggleStatus('${safeId}', ${!isActive})" class="badge ${badgeClass}" style="cursor:pointer; border:none;">${badgeText}</button>
+              <button type="button" data-action="toggle" data-id="${safeId}" data-next="${!isActive}" class="badge ${badgeClass}" style="cursor:pointer; border:none;">${badgeText}</button>
             </td>
             <td>
               <a href="tambah-produk.html?edit=${encodeURIComponent(p.id)}" style="color:var(--primary); font-weight:600; text-decoration:none; margin-right:12px;">Edit</a>
-              <button onclick="deleteProduct('${safeId}')" style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:600;">Hapus</button>
+              <button type="button" data-action="delete" data-id="${safeId}" style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:600;">Hapus</button>
             </td>
           </tr>
         `;
@@ -170,7 +190,7 @@
     async function toggleStatus(id, newStatus) {
       if (!confirm(`Apakah Anda yakin ingin mengubah status menjadi ${newStatus ? 'Aktif' : 'Nonaktif'}?`)) return;
       try {
-        const res = await fetch(`${API_BASE}/admin/produk/${id}/status`, {
+        const res = await fetch(`${API_BASE}/admin/produk/${encodeURIComponent(id)}/status`, {
           method: 'PUT',
           headers: { ...authHeaders(), 'Content-Type': 'application/json' },
           body: JSON.stringify({ is_active: newStatus })
@@ -192,7 +212,7 @@
     async function deleteProduct(id) {
       if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) return;
       try {
-        const res = await fetch(`${API_BASE}/admin/produk/${id}`, {
+        const res = await fetch(`${API_BASE}/admin/produk/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: authHeaders()
         });

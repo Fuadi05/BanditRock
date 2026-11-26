@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Laporan - Syarif Art Stone Admin</title>
-  <link rel="stylesheet" href="css/admin.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/admin.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <!-- Sidebar -->
@@ -110,7 +111,7 @@
     </div>
   </main>
 
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=5"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
@@ -194,8 +195,8 @@
                   return `
                     <div style="display:flex; flex-direction:column; align-items:center; flex:1; max-width:100px; height:100%; justify-content:flex-end;">
                       <div style="font-size:11px; font-weight:800; color:var(--primary); margin-bottom:6px; white-space:nowrap;">${formatRpAdmin(val)}</div>
-                      <div title="${date}: ${formatRpAdmin(val)}" style="width:100%; max-width:54px; height:${heightPct}%; background:linear-gradient(180deg, #7C3AED 0%, #A78BFA 100%); border-radius:8px 8px 0 0; transition:height 0.5s ease; box-shadow:0 4px 6px rgba(124,58,237,0.2);"></div>
-                      <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-top:10px;">${date}</div>
+                      <div title="${escapeHtml(date)}: ${formatRpAdmin(val)}" style="width:100%; max-width:54px; height:${heightPct}%; background:linear-gradient(180deg, #7C3AED 0%, #A78BFA 100%); border-radius:8px 8px 0 0; transition:height 0.5s ease; box-shadow:0 4px 6px rgba(124,58,237,0.2);"></div>
+                      <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-top:10px;">${escapeHtml(date)}</div>
                     </div>
                   `;
                 }).join('')}
@@ -219,7 +220,14 @@
         return alert("Tidak ada data untuk diekspor!");
       }
       
-      const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      // Sanitasi CSV Formula Injection (cegah eksekusi rumus =, +, -, @, tab, CR di Excel/Sheets)
+      const csvEscape = (val) => {
+        let str = String(val ?? '');
+        if (/^[\s]*[=+\-@\t\r]/.test(str)) {
+          str = "'" + str;
+        }
+        return `"${str.replace(/"/g, '""')}"`;
+      };
       let csv = "\uFEFFID Pesanan,Tanggal,Pelanggan,Telepon,Total Tagihan,Status\n";
       
       window.reportData.forEach(o => {

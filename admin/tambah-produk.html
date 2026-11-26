@@ -4,9 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Add Product - Syarif Art Stone Admin</title>
-  <link rel="stylesheet" href="css/admin.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/admin.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 
 <body>
@@ -259,7 +260,7 @@
     </div>
   </main>
 
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=5"></script>
   <script>
     async function handleGenericUpload(event, index) {
       const file = event.target.files[0];
@@ -276,11 +277,13 @@
           body: formData
         });
         const json = await res.json();
-        if (json.success) {
-          document.getElementById(index === 1 ? 'p-img' : 'p-img' + index).value = json.url;
+        if (handleApiAuthError(res, json)) return;
+        const safeUrl = sanitizeUrl(json.url, '');
+        if (json.success && safeUrl) {
+          document.getElementById(index === 1 ? 'p-img' : 'p-img' + index).value = safeUrl;
           uploadText.textContent = 'Berhasil!';
           document.getElementById('preview-container-' + index).style.display = 'block';
-          document.getElementById('preview-img-' + index).src = json.url;
+          document.getElementById('preview-img-' + index).src = safeUrl;
           document.getElementById('upload-box-' + index).style.display = 'none';
         } else {
           alert('Gagal mengunggah: ' + (json.error || json.message));
@@ -341,10 +344,11 @@
             }
 
             const setImg = (index, url) => {
-              if (url) {
-                document.getElementById(index === 1 ? 'p-img' : 'p-img' + index).value = url;
+              const safeUrl = sanitizeUrl(url, '');
+              if (safeUrl) {
+                document.getElementById(index === 1 ? 'p-img' : 'p-img' + index).value = safeUrl;
                 document.getElementById('preview-container-' + index).style.display = 'block';
-                document.getElementById('preview-img-' + index).src = url;
+                document.getElementById('preview-img-' + index).src = safeUrl;
                 document.getElementById('upload-box-' + index).style.display = 'none';
               }
             };
@@ -400,6 +404,7 @@
           body: JSON.stringify(produk)
         });
         const json = await res.json();
+        if (handleApiAuthError(res, json)) return;
 
         if (json.success) {
           alert(editId ? 'Produk berhasil diperbarui!' : 'Produk berhasil ditambahkan ke database!');

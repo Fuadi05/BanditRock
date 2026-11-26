@@ -1,6 +1,6 @@
 // ============================================
 // routes/admin-routes.js
-// Endpoint khusus admin (dilindungi JWT)
+// Endpoint khusus admin (dilindungi JWT + token_version)
 // ============================================
 
 const crypto = require('crypto')
@@ -10,10 +10,18 @@ const jwt = require('jsonwebtoken')
 const multer = require('multer')
 const supabase = require('../config/supabase')
 const verifyToken = require('../middleware/auth')
+const {
+  generateOrderId,
+  isValidPhone,
+  isValidIsoDate,
+  isValidYearMonth,
+  validateFileMagicBytes,
+  sanitizeHttpUrl
+} = require('../utils/security')
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']
     if (allowedTypes.includes(file.mimetype)) cb(null, true)
@@ -34,11 +42,29 @@ const ALLOWED_ORDER_STATUSES = [
   'cancelled'
 ]
 
+// Hash bcrypt dummy valid untuk mitigasi timing attack saat username tidak ditemukan
+const DUMMY_BCRYPT_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy'
+
+function signAdminToken(admin) {
+  return jwt.sign(
+    {
+      id: admin.id,
+      username: admin.username,
+      tv: admin.token_version || 1
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: '24h',
+      algorithm: 'HS256'
+    }
+  )
+}
+
 
 // ─────────────────────────────────────────────
 // POST /api/admin/login
-// Verifikasi kredensial admin → return token JWT
-// ⚠️  Endpoint ini dilindungi oleh loginLimiter di index.js
+// Verifikasi kredensial admin -> return token JWT (berlaku 24 jam)
+// Dilindungi oleh loginLimiter di index.js
 // ─────────────────────────────────────────────
 router.post('/login', async (req, res) => {
   try {
@@ -52,29 +78,39 @@ router.post('/login', async (req, res) => {
     }
 
     const cleanUsername = String(username).trim()
-    if (cleanUsername.startsWith('admin_disabled_')) {
+    const rawPassword = String(password)
+
+    if (cleanUsername.length > 100 || rawPassword.length > 128) {
       return res.status(401).json({
         success: false,
         message: '⛔ Username atau password salah.'
       })
     }
 
-    // Cari admin di database berdasarkan username
+    if (cleanUsername.startsWith('admin_disabled_')) {
+      await bcrypt.compare(rawPassword, DUMMY_BCRYPT_HASH)
+      return res.status(401).json({
+        success: false,
+        message: '⛔ Username atau password salah.'
+      })
+    }
+
     const { data: admin, error } = await supabase
       .from('admins')
-      .select('*')
+      .select('id, username, password_hash, token_version')
       .eq('username', cleanUsername)
       .single()
 
     if (error || !admin) {
+      // Tetap jalankan bcrypt.compare agar latensi respons seragam (anti user enumeration via timing)
+      await bcrypt.compare(rawPassword, DUMMY_BCRYPT_HASH)
       return res.status(401).json({
         success: false,
         message: '⛔ Username atau password salah.'
       })
     }
 
-    // Bandingkan password dengan hash di database
-    const isMatch = await bcrypt.compare(String(password), admin.password_hash)
+    const isMatch = await bcrypt.compare(rawPassword, admin.password_hash)
 
     if (!isMatch) {
       return res.status(401).json({
@@ -83,12 +119,7 @@ router.post('/login', async (req, res) => {
       })
     }
 
-    // Generate token JWT (berlaku 7 hari)
-    const token = jwt.sign(
-      { id: admin.id, username: admin.username },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    )
+    const token = signAdminToken(admin)
 
     res.json({
       success: true,
@@ -118,8 +149,36 @@ router.use(verifyToken)
 
 
 // ─────────────────────────────────────────────
+// POST /api/admin/logout
+// Mencabut sesi JWT aktif di sisi server dengan menaikkan token_version
+// ─────────────────────────────────────────────
+router.post('/logout', async (req, res) => {
+  try {
+    const nextVersion = (req.admin.token_version || 1) + 1
+    const { error } = await supabase
+      .from('admins')
+      .update({ token_version: nextVersion })
+      .eq('id', req.admin.id)
+
+    if (error) throw error
+
+    res.json({
+      success: true,
+      message: '✅ Logout berhasil. Sesi Anda telah dicabut.'
+    })
+  } catch (err) {
+    console.error('Admin logout error:', err.message)
+    res.status(500).json({
+      success: false,
+      message: 'Gagal memproses logout.'
+    })
+  }
+})
+
+
+// ─────────────────────────────────────────────
 // POST /api/admin/upload
-// Endpoint untuk mengunggah gambar produk / avatar
+// Endpoint untuk mengunggah gambar produk / avatar (validasi magic bytes)
 // ─────────────────────────────────────────────
 router.post('/upload', upload.single('image'), async (req, res) => {
   if (!req.file) {
@@ -127,21 +186,20 @@ router.post('/upload', upload.single('image'), async (req, res) => {
   }
 
   try {
-    const mimeToExt = {
-      'image/jpeg': 'jpg',
-      'image/jpg': 'jpg',
-      'image/png': 'png',
-      'image/webp': 'webp'
+    const verifiedFile = validateFileMagicBytes(req.file.buffer, req.file.mimetype, false)
+    if (!verifiedFile.valid) {
+      return res.status(400).json({ success: false, message: verifiedFile.reason })
     }
-    const fileExt = mimeToExt[req.file.mimetype] || 'jpg'
-    const fileName = `product_${Date.now()}_${crypto.randomInt(100, 999)}.${fileExt}`
+
+    const randomHex = crypto.randomBytes(6).toString('hex')
+    const fileName = `product_${Date.now()}_${randomHex}.${verifiedFile.ext}`
     const filePath = `products/${fileName}`
 
     const { error: uploadError } = await supabase
       .storage
       .from('bukti-transfer')
       .upload(filePath, req.file.buffer, {
-        contentType: req.file.mimetype,
+        contentType: verifiedFile.mime,
         upsert: false
       })
 
@@ -243,10 +301,32 @@ router.post('/produk', async (req, res) => {
       status_stok
     } = req.body
 
-    if (!nama || !kategori || harga_min === undefined) {
+    const cleanNama = String(nama || '').trim().slice(0, 255)
+    const cleanKategori = String(kategori || '').trim().slice(0, 100)
+
+    if (!cleanNama || !cleanKategori || harga_min === undefined) {
       return res.status(400).json({
         success: false,
         message: 'Data tidak lengkap. Diperlukan: nama, kategori, harga_min.'
+      })
+    }
+
+    const parsedMin = Math.round(Number(harga_min))
+    const parsedMax = harga_max !== undefined && harga_max !== '' ? Math.round(Number(harga_max)) : parsedMin
+
+    if (!Number.isSafeInteger(parsedMin) || parsedMin < 0 || parsedMin > 100000000000 ||
+        !Number.isSafeInteger(parsedMax) || parsedMax < 0 || parsedMax > 100000000000) {
+      return res.status(400).json({
+        success: false,
+        message: 'Harga jual atau harga modal tidak valid.'
+      })
+    }
+
+    const urls = [image_url, image_url_2, image_url_3, image_url_4].map(u => sanitizeHttpUrl(u, true))
+    if (urls.some(u => u === null)) {
+      return res.status(400).json({
+        success: false,
+        message: 'URL gambar tidak valid. Gunakan URL http/https atau path gambar resmi.'
       })
     }
 
@@ -256,18 +336,18 @@ router.post('/produk', async (req, res) => {
     const { data, error } = await supabase
       .from('products')
       .insert({
-        nama: String(nama).trim(),
-        kategori: String(kategori).trim(),
-        harga_min: Number(harga_min) || 0,
-        harga_max: Number(harga_max !== undefined ? harga_max : harga_min) || 0,
+        nama: cleanNama,
+        kategori: cleanKategori,
+        harga_min: parsedMin,
+        harga_max: parsedMax,
         tipe_harga: ['fixed', 'range', 'preorder'].includes(tipe_harga) ? tipe_harga : 'fixed',
-        deskripsi: deskripsi || '',
-        deskripsi_singkat: deskripsi_singkat || '',
-        ukuran: ukuran || '',
-        image_url: image_url || '',
-        image_url_2: image_url_2 || '',
-        image_url_3: image_url_3 || '',
-        image_url_4: image_url_4 || '',
+        deskripsi: String(deskripsi || '').slice(0, 10000),
+        deskripsi_singkat: String(deskripsi_singkat || '').slice(0, 1000),
+        ukuran: String(ukuran || '').trim().slice(0, 500),
+        image_url: urls[0],
+        image_url_2: urls[1],
+        image_url_3: urls[2],
+        image_url_4: urls[3],
         status_stok: cleanStok,
         is_active: true
       })
@@ -306,6 +386,9 @@ router.put('/produk/:id/status', async (req, res) => {
       .select()
 
     if (error) throw error
+    if (!data || data.length === 0) {
+      return res.status(404).json({ success: false, message: 'Produk tidak ditemukan.' })
+    }
 
     res.json({
       success: true,
@@ -324,39 +407,62 @@ router.put('/produk/:id/status', async (req, res) => {
 
 // ─────────────────────────────────────────────
 // PUT /api/admin/produk/:id
-// Update data produk (dengan whitelist kolom untuk mencegah Mass Assignment)
+// Update data produk (whitelist kolom + validasi tipe/URL ketat)
 // ─────────────────────────────────────────────
 router.put('/produk/:id', async (req, res) => {
   try {
     const { id } = req.params
     const body = req.body || {}
 
-    const allowedFields = [
-      'nama',
-      'kategori',
-      'harga_min',
-      'harga_max',
-      'tipe_harga',
-      'deskripsi',
-      'deskripsi_singkat',
-      'ukuran',
-      'image_url',
-      'image_url_2',
-      'image_url_3',
-      'image_url_4',
-      'status_stok',
-      'is_active'
-    ]
-
     const updates = {}
-    for (const key of allowedFields) {
-      if (body[key] !== undefined) {
-        updates[key] = body[key]
+
+    if (body.nama !== undefined) {
+      const cleanNama = String(body.nama).trim().slice(0, 255)
+      if (!cleanNama) return res.status(400).json({ success: false, message: 'Nama produk tidak boleh kosong.' })
+      updates.nama = cleanNama
+    }
+    if (body.kategori !== undefined) {
+      const cleanKat = String(body.kategori).trim().slice(0, 100)
+      if (!cleanKat) return res.status(400).json({ success: false, message: 'Kategori tidak boleh kosong.' })
+      updates.kategori = cleanKat
+    }
+    if (body.harga_min !== undefined) {
+      const v = Math.round(Number(body.harga_min))
+      if (!Number.isSafeInteger(v) || v < 0 || v > 100000000000) {
+        return res.status(400).json({ success: false, message: 'Harga jual tidak valid.' })
+      }
+      updates.harga_min = v
+    }
+    if (body.harga_max !== undefined) {
+      const v = Math.round(Number(body.harga_max))
+      if (!Number.isSafeInteger(v) || v < 0 || v > 100000000000) {
+        return res.status(400).json({ success: false, message: 'Harga modal tidak valid.' })
+      }
+      updates.harga_max = v
+    }
+    if (body.tipe_harga !== undefined) {
+      updates.tipe_harga = ['fixed', 'range', 'preorder'].includes(body.tipe_harga) ? body.tipe_harga : 'fixed'
+    }
+    if (body.deskripsi !== undefined) updates.deskripsi = String(body.deskripsi || '').slice(0, 10000)
+    if (body.deskripsi_singkat !== undefined) updates.deskripsi_singkat = String(body.deskripsi_singkat || '').slice(0, 1000)
+    if (body.ukuran !== undefined) updates.ukuran = String(body.ukuran || '').trim().slice(0, 500)
+    if (body.status_stok !== undefined) {
+      updates.status_stok = ['ready', 'preorder', 'custom'].includes(body.status_stok) ? body.status_stok : 'ready'
+    }
+    if (body.is_active !== undefined) updates.is_active = Boolean(body.is_active)
+
+    for (const imgField of ['image_url', 'image_url_2', 'image_url_3', 'image_url_4']) {
+      if (body[imgField] !== undefined) {
+        const cleanUrl = sanitizeHttpUrl(body[imgField], true)
+        if (cleanUrl === null) {
+          return res.status(400).json({ success: false, message: `URL ${imgField} tidak valid.` })
+        }
+        updates[imgField] = cleanUrl
       }
     }
 
-    if (updates.status_stok && !['ready', 'preorder', 'custom'].includes(updates.status_stok)) {
-      updates.status_stok = 'ready'
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ success: false, message: 'Tidak ada data yang diperbarui.' })
     }
 
     const { data, error } = await supabase
@@ -366,6 +472,9 @@ router.put('/produk/:id', async (req, res) => {
       .select()
 
     if (error) throw error
+    if (!data || data.length === 0) {
+      return res.status(404).json({ success: false, message: 'Produk tidak ditemukan.' })
+    }
 
     res.json({
       success: true,
@@ -490,7 +599,6 @@ router.get('/orders', async (req, res) => {
 
     if (error) throw error
 
-    // Manual join untuk payments
     const orderIds = orders.map(o => o.id)
     const paymentsMap = {}
     if (orderIds.length > 0) {
@@ -552,7 +660,6 @@ router.put('/orders/:id/status', async (req, res) => {
 
     if (error) throw error
 
-    // Jika disetujui atau lanjut diproses/dikirim/selesai, tandai pembayaran terkait sebagai terverifikasi
     if (['paid', 'processing', 'shipped', 'completed'].includes(status)) {
       await supabase
         .from('payments')
@@ -582,71 +689,84 @@ router.post('/order', async (req, res) => {
   try {
     const { nama_pembeli, telepon, provinsi, kabupaten, kecamatan, desa, alamat_lengkap, items } = req.body
 
-    if (!nama_pembeli || !telepon || !items || !Array.isArray(items) || items.length === 0) {
+    const cleanNama = String(nama_pembeli || '').trim().slice(0, 150)
+    const cleanTelepon = String(telepon || '').trim()
+
+    if (!cleanNama || !isValidPhone(cleanTelepon) || !items || !Array.isArray(items) || items.length === 0 || items.length > 50) {
       return res.status(400).json({
         success: false,
-        message: 'Data tidak lengkap. Diperlukan: nama_pembeli, telepon, dan items (array dengan harga_disepakati).'
+        message: 'Data tidak lengkap atau tidak valid. Diperlukan: nama_pembeli, telepon, dan 1-50 items.'
       })
     }
-
-    for (const item of items) {
-      if (!item.product_id || !item.qty || !item.harga_disepakati) {
-        return res.status(400).json({
-          success: false,
-          message: 'Setiap item harus memiliki: product_id, qty, dan harga_disepakati.'
-        })
-      }
-    }
-
-    const now = new Date()
-    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '')
-    const randomDigits = String(crypto.randomInt(1000, 10000))
-    const orderId = `BMA-${dateStr}-${randomDigits}`
 
     let totalTagihan = 0
-    const orderItemsData = items.map(item => {
-      const harga = Number(item.harga_disepakati) || 0
-      const qty = Number(item.qty) || 1
+    const normalizedItems = []
+    for (const item of items) {
+      const qty = Number(item.qty)
+      const harga = Math.round(Number(item.harga_disepakati))
+      if (
+        !item.product_id ||
+        !Number.isInteger(qty) || qty < 1 || qty > 1000 ||
+        !Number.isSafeInteger(harga) || harga < 0 || harga > 100000000000
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: 'Setiap item harus memiliki product_id, qty (1-1000), dan harga_disepakati yang valid.'
+        })
+      }
       totalTagihan += harga * qty
-      return {
-        order_id: orderId,
+      normalizedItems.push({
         product_id: item.product_id,
         qty,
-        ukuran: item.ukuran || item.size || '',
+        ukuran: String(item.ukuran || item.size || '').trim().slice(0, 100),
         harga_disepakati: harga
-      }
-    })
-
-    const { error: orderErr } = await supabase
-      .from('orders')
-      .insert({
-        id: orderId,
-        nama_pembeli: String(nama_pembeli).trim(),
-        telepon: String(telepon).trim(),
-        provinsi: provinsi || null,
-        kabupaten: kabupaten || null,
-        kecamatan: kecamatan || null,
-        desa: desa || null,
-        alamat_lengkap: alamat_lengkap || null,
-        total_tagihan: totalTagihan,
-        status: 'pending_payment'
       })
+    }
 
-    if (orderErr) throw orderErr
+    let orderId = null
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidateId = generateOrderId('BMA')
+      const { error: orderErr } = await supabase
+        .from('orders')
+        .insert({
+          id: candidateId,
+          nama_pembeli: cleanNama,
+          telepon: cleanTelepon,
+          provinsi: provinsi ? String(provinsi).trim().slice(0, 100) : null,
+          kabupaten: kabupaten ? String(kabupaten).trim().slice(0, 100) : null,
+          kecamatan: kecamatan ? String(kecamatan).trim().slice(0, 100) : null,
+          desa: desa ? String(desa).trim().slice(0, 100) : null,
+          alamat_lengkap: alamat_lengkap ? String(alamat_lengkap).trim().slice(0, 500) : null,
+          total_tagihan: totalTagihan,
+          status: 'pending_payment'
+        })
 
+      if (!orderErr) {
+        orderId = candidateId
+        break
+      }
+      if (orderErr.code !== '23505') throw orderErr
+    }
+
+    if (!orderId) throw new Error('Gagal menghasilkan ID pesanan unik.')
+
+    const orderItemsData = normalizedItems.map(item => ({ order_id: orderId, ...item }))
     const { error: itemsErr } = await supabase
       .from('order_items')
       .insert(orderItemsData)
 
-    if (itemsErr) throw itemsErr
+    if (itemsErr) {
+      await supabase.from('orders').delete().eq('id', orderId)
+      throw itemsErr
+    }
 
     res.status(201).json({
       success: true,
       message: '✅ Pesanan manual berhasil dicatat oleh admin!',
       data: {
         order_id: orderId,
-        nama_pembeli,
-        telepon,
+        nama_pembeli: cleanNama,
+        telepon: cleanTelepon,
         total_tagihan: totalTagihan,
         jumlah_item: items.length,
         status: 'pending_payment',
@@ -820,25 +940,32 @@ router.get('/laporan', async (req, res) => {
 
     if (from || to) {
       if (from) {
-        const fromIso = new Date(`${from}T00:00:00.000Z`).toISOString()
+        if (!isValidIsoDate(from)) {
+          return res.status(400).json({ success: false, message: 'Format tanggal "from" harus YYYY-MM-DD.' })
+        }
+        const fromIso = new Date(`${String(from).trim()}T00:00:00.000Z`).toISOString()
         query1 = query1.gte('created_at', fromIso)
         query2 = query2.gte('created_at', fromIso)
       }
       if (to) {
-        const toIso = new Date(`${to}T23:59:59.999Z`).toISOString()
+        if (!isValidIsoDate(to)) {
+          return res.status(400).json({ success: false, message: 'Format tanggal "to" harus YYYY-MM-DD.' })
+        }
+        const toIso = new Date(`${String(to).trim()}T23:59:59.999Z`).toISOString()
         query1 = query1.lte('created_at', toIso)
         query2 = query2.lte('created_at', toIso)
       }
       periodeLabel = `${from || 'Awal'} s/d ${to || 'Sekarang'}`
     } else if (bulan) {
-      const [year, month] = String(bulan).split('-').map(Number)
-      if (year && month) {
-        const startDate = new Date(year, month - 1, 1).toISOString()
-        const endDate = new Date(year, month, 1).toISOString()
-        query1 = query1.gte('created_at', startDate).lt('created_at', endDate)
-        query2 = query2.gte('created_at', startDate).lt('created_at', endDate)
-        periodeLabel = bulan
+      if (!isValidYearMonth(bulan)) {
+        return res.status(400).json({ success: false, message: 'Format parameter "bulan" harus YYYY-MM.' })
       }
+      const [year, month] = String(bulan).trim().split('-').map(Number)
+      const startDate = new Date(Date.UTC(year, month - 1, 1)).toISOString()
+      const endDate = new Date(Date.UTC(year, month, 1)).toISOString()
+      query1 = query1.gte('created_at', startDate).lt('created_at', endDate)
+      query2 = query2.gte('created_at', startDate).lt('created_at', endDate)
+      periodeLabel = String(bulan).trim()
     }
 
     const [res1, res2] = await Promise.all([query1, query2])
@@ -908,42 +1035,101 @@ router.get('/profile', async (req, res) => {
 
 // ─────────────────────────────────────────────
 // PUT /api/admin/profile
-// Update akun admin yang sedang login
+// Update akun admin yang sedang login (verifikasi password saat ini + rotasi token_version)
 // ─────────────────────────────────────────────
 router.put('/profile', async (req, res) => {
   try {
     const adminId = req.admin.id
-    const { username, whatsapp, password, avatar_url } = req.body
+    const { username, whatsapp, password, current_password, avatar_url } = req.body || {}
+
+    const { data: currentAdmin, error: fetchErr } = await supabase
+      .from('admins')
+      .select('id, username, password_hash, token_version')
+      .eq('id', adminId)
+      .single()
+
+    if (fetchErr || !currentAdmin) {
+      return res.status(404).json({ success: false, message: 'Admin tidak ditemukan.' })
+    }
 
     const updates = {}
-    if (username) updates.username = String(username).trim()
-    if (password) {
-      if (String(password).length < 6) {
-        return res.status(400).json({ success: false, message: 'Password baru minimal 6 karakter.' })
+
+    if (username !== undefined) {
+      const cleanUser = String(username).trim()
+      if (!/^[a-zA-Z0-9._-]{3,50}$/.test(cleanUser) || cleanUser.startsWith('admin_disabled_')) {
+        return res.status(400).json({
+          success: false,
+          message: 'Username harus 3–50 karakter (huruf, angka, titik, garis bawah, atau tanda hubung).'
+        })
       }
-      updates.password_hash = await bcrypt.hash(String(password), 10)
+      updates.username = cleanUser
     }
-    if (whatsapp) {
-      updates.whatsapp = String(whatsapp).trim()
+
+    if (password !== undefined && String(password).length > 0) {
+      const rawNewPass = String(password)
+      if (!current_password) {
+        return res.status(400).json({
+          success: false,
+          message: 'Masukkan Password Saat Ini untuk mengubah password.'
+        })
+      }
+      const isCurrentValid = await bcrypt.compare(String(current_password), currentAdmin.password_hash)
+      if (!isCurrentValid) {
+        return res.status(400).json({
+          success: false,
+          message: 'Password Saat Ini salah.'
+        })
+      }
+      if (rawNewPass.length < 8 || rawNewPass.length > 128) {
+        return res.status(400).json({
+          success: false,
+          message: 'Password baru minimal 8 karakter.'
+        })
+      }
+      updates.password_hash = await bcrypt.hash(rawNewPass, 12)
+      // Cabut seluruh sesi lama pada perangkat lain
+      updates.token_version = (currentAdmin.token_version || 1) + 1
     }
+
+    if (whatsapp !== undefined) {
+      const cleanWa = String(whatsapp).trim()
+      if (!isValidPhone(cleanWa)) {
+        return res.status(400).json({ success: false, message: 'Format nomor WhatsApp tidak valid.' })
+      }
+      updates.whatsapp = cleanWa
+    }
+
     if (avatar_url !== undefined) {
-      updates.avatar_url = avatar_url
+      if (avatar_url === null || String(avatar_url).trim() === '') {
+        updates.avatar_url = null
+      } else {
+        const cleanAvatar = sanitizeHttpUrl(avatar_url, false)
+        if (!cleanAvatar) {
+          return res.status(400).json({ success: false, message: 'URL foto profil tidak valid.' })
+        }
+        updates.avatar_url = cleanAvatar
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ success: false, message: 'Tidak ada perubahan profil yang dikirim.' })
     }
 
     const { data: updatedAdmin, error } = await supabase
       .from('admins')
       .update(updates)
       .eq('id', adminId)
-      .select('id, username, whatsapp, avatar_url')
+      .select('id, username, whatsapp, avatar_url, token_version')
       .single()
 
-    if (error) throw error
+    if (error) {
+      if (error.code === '23505') {
+        return res.status(409).json({ success: false, message: 'Username sudah digunakan.' })
+      }
+      throw error
+    }
 
-    const newToken = jwt.sign(
-      { id: updatedAdmin.id, username: updatedAdmin.username },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    )
+    const newToken = signAdminToken(updatedAdmin)
 
     res.json({
       success: true,
@@ -1035,37 +1221,53 @@ router.post('/custom-order', async (req, res) => {
       })
     }
 
-    const now = new Date()
-    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '')
-    const randomDigits = String(crypto.randomInt(1000, 10000))
-    const orderId = `BMA-K-${dateStr}-${randomDigits}`
+    const cleanTelepon = String(telepon).trim()
+    const numLat = Number(lat)
+    const numLng = Number(lng)
 
-    const { data, error } = await supabase
-      .from('custom_orders')
-      .insert({
-        id: orderId,
-        nama_pembeli: String(nama_pembeli).trim(),
-        telepon: String(telepon).trim(),
-        nama_produk: String(nama_produk).trim(),
-        deskripsi: deskripsi ? String(deskripsi).trim() : '',
-        provinsi: String(provinsi).trim(),
-        kabupaten: String(kabupaten).trim(),
-        kecamatan: String(kecamatan).trim(),
-        desa: String(desa).trim(),
-        alamat_lengkap: String(alamat_lengkap).trim(),
-        lat: Number(lat),
-        lng: Number(lng),
-        total_tagihan: 0,
-        status: 'pending_payment'
-      })
-      .select()
+    if (!isValidPhone(cleanTelepon)) {
+      return res.status(400).json({ success: false, message: 'Format nomor telepon tidak valid.' })
+    }
+    if (!Number.isFinite(numLat) || numLat < -90 || numLat > 90 || !Number.isFinite(numLng) || numLng < -180 || numLng > 180) {
+      return res.status(400).json({ success: false, message: 'Koordinat lokasi peta tidak valid.' })
+    }
 
-    if (error) throw error
+    let insertedRow = null
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const orderId = generateOrderId('BMA-K')
+      const { data, error } = await supabase
+        .from('custom_orders')
+        .insert({
+          id: orderId,
+          nama_pembeli: String(nama_pembeli).trim().slice(0, 150),
+          telepon: cleanTelepon,
+          nama_produk: String(nama_produk).trim().slice(0, 255),
+          deskripsi: deskripsi ? String(deskripsi).trim().slice(0, 5000) : '',
+          provinsi: String(provinsi).trim().slice(0, 100),
+          kabupaten: String(kabupaten).trim().slice(0, 100),
+          kecamatan: String(kecamatan).trim().slice(0, 100),
+          desa: String(desa).trim().slice(0, 100),
+          alamat_lengkap: String(alamat_lengkap).trim().slice(0, 500),
+          lat: numLat,
+          lng: numLng,
+          total_tagihan: 0,
+          status: 'pending_payment'
+        })
+        .select()
+
+      if (!error) {
+        insertedRow = data[0]
+        break
+      }
+      if (error.code !== '23505') throw error
+    }
+
+    if (!insertedRow) throw new Error('Gagal menghasilkan ID order kustom unik.')
 
     res.status(201).json({
       success: true,
       message: '✅ Order kustom berhasil disimpan!',
-      data: data[0]
+      data: insertedRow
     })
   } catch (err) {
     console.error('Error POST /api/admin/custom-order:', err.message)

@@ -62,6 +62,9 @@ window.fetchProducts = async () => {
 // Shared Product Card Renderer (Single Source of Truth)
 window.createProductCard = function(p) {
   const esc = window.escapeHtml || ((s) => String(s || ''));
+  const safeImg = typeof window.sanitizeUrl === 'function'
+    ? window.sanitizeUrl(p.image, 'images/media__1780324962198.jpg')
+    : (p.image || 'images/media__1780324962198.jpg');
   const uArr = p.ukuran ? p.ukuran.split(',').map(s => s.trim()).filter(Boolean) : [];
   const sizeLabels = uArr.length > 0
     ? uArr.map(u => u === 'Kecil' ? 'S' : u === 'Sedang' ? 'M' : u === 'Besar' ? 'L' : u === 'Ekstra Besar' ? 'XL' : u)
@@ -73,7 +76,7 @@ window.createProductCard = function(p) {
   return `
     <a href="detail.html?id=${encodeURIComponent(p.id)}" class="product-card">
       <div class="product-card-img" style="position:relative; aspect-ratio:1/1; overflow:hidden; background:var(--gray-light);">
-        <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform .35s;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <img src="${esc(safeImg)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform .35s;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
         <div class="product-img-ph" style="display:none;"><i data-lucide="image" style="width:32px;height:32px;color:var(--gray-mid);"></i></div>
       </div>
       <div class="product-card-body">

@@ -1,12 +1,33 @@
-# Security Headers & Clean URLs for Admin Panel
+# Security Hardening & Clean URLs for Admin Panel
+Options -Indexes
+
+<FilesMatch "(^\.(env|git|htaccess|htpasswd|user\.ini)|(\.(sql|bak|backup|old|log|pem|key|ppk|rsa|zip|tar|gz))$)">
+  Require all denied
+</FilesMatch>
+
 <IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=86400; includeSubDomains" env=HTTPS
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), geolocation=(), microphone=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://eclrrunfkcklctbengnu.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://batumerapi.biz.id https://eclrrunfkcklctbengnu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 </IfModule>
+
+<FilesMatch "\.html$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  </IfModule>
+</FilesMatch>
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+
+# Blokir akses ke direktori tersembunyi (kecuali .well-known)
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
 
 # Internally serve .html file if the request without extension matches a file
 RewriteCond %{REQUEST_FILENAME} !-d

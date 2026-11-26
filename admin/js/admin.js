@@ -14,6 +14,20 @@ function escapeHtml(str) {
 }
 window.escapeHtml = escapeHtml;
 
+function sanitizeUrl(url, fallback = '') {
+  if (url === null || url === undefined) return fallback;
+  const str = String(url).trim();
+  if (!str || /[\u0000-\u001F\u007F"'<>]/.test(str)) return fallback;
+  try {
+    const parsed = new URL(str, window.location.origin);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch (_) {}
+  return fallback;
+}
+window.sanitizeUrl = sanitizeUrl;
+
 function getToken() {
   return localStorage.getItem('banditrock_token');
 }
@@ -25,31 +39,47 @@ function authHeaders() {
   };
 }
 
-function logoutAdmin(e) {
+async function logoutAdmin(e) {
   if (e) e.preventDefault();
+  const token = getToken();
+  if (token) {
+    try {
+      await fetch(`${API_BASE}/admin/logout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        keepalive: true
+      });
+    } catch (_) {}
+  }
   localStorage.removeItem('banditrock_token');
   sessionStorage.removeItem('banditrock_token');
   window.location.href = 'login.html';
 }
 
 function handleApiAuthError(res, json) {
-  if (res.status === 401 || (json && json.message && (json.message.includes('Token') || json.message.includes('token')))) {
+  if (res.status === 401 || (json && json.message && (json.message.includes('Token') || json.message.includes('token') || json.message.includes('Sesi')))) {
     console.warn('Session expired or token invalid. Redirecting to login...');
-    logoutAdmin();
+    localStorage.removeItem('banditrock_token');
+    sessionStorage.removeItem('banditrock_token');
+    window.location.href = 'login.html';
     return true;
   }
   return false;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Check login via token
+  // Check login via token (mendukung clean URL /login maupun /login.html)
   const token = getToken();
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+  const currentPage = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const isLoginPage = currentPage === 'login.html' || currentPage === 'login';
 
-  if (!token && currentPage !== 'login.html') {
+  if (!token && !isLoginPage) {
     window.location.href = 'login.html';
     return;
-  } else if (token && currentPage === 'login.html') {
+  } else if (token && isLoginPage) {
     window.location.href = 'index.html';
     return;
   }
@@ -148,9 +178,11 @@ async function loadTopbarAvatar() {
       headers: authHeaders()
     });
     const json = await res.json();
+    if (handleApiAuthError(res, json)) return;
     if (json.success && json.data) {
-      if (json.data.avatar_url) {
-        topbarAvatar.innerHTML = `<img src="${escapeHtml(json.data.avatar_url)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+      const safeAvatar = sanitizeUrl(json.data.avatar_url, '');
+      if (safeAvatar) {
+        topbarAvatar.innerHTML = `<img src="${escapeHtml(safeAvatar)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
         topbarAvatar.style.background = 'transparent';
       } else {
         topbarAvatar.textContent = (json.data.username || 'A').charAt(0).toUpperCase();

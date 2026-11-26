@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Penjualan - Syarif Art Stone Admin</title>
-  <link rel="stylesheet" href="css/admin.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/admin.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <!-- Sidebar -->
@@ -169,7 +170,7 @@
     </div>
   </main>
 
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=5"></script>
   <script>
     window.allOrders = [];
     window.currentFilter = 'all';
@@ -186,6 +187,13 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      const tbody = document.getElementById('sales-table-body');
+      if (tbody) {
+        tbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-order-id]');
+          if (btn) viewDetails(btn.dataset.orderId);
+        });
+      }
       renderSales();
     });
 
@@ -255,7 +263,7 @@
             <td>${escapeHtml(o.telepon)}</td>
             <td><span style="${badgeInfo.style}">${badgeInfo.label}</span></td>
             <td>
-              <button onclick="viewDetails('${safeId}')" style="border:none; background:none; cursor:pointer; color:var(--primary); font-weight:700;">Lihat Detail</button>
+              <button type="button" data-order-id="${safeId}" style="border:none; background:none; cursor:pointer; color:var(--primary); font-weight:700;">Lihat Detail</button>
             </td>
           </tr>
         `;
@@ -296,24 +304,27 @@
       const payBox = document.getElementById('payment-info-box');
       if (order.payments && order.payments.length > 0) {
         const pay = order.payments[0];
-        const safeBuktiUrl = escapeHtml(pay.bukti_url || '');
-        const isPdf = /\.pdf(\?|$)/i.test(pay.bukti_url || '');
+        const validBuktiUrl = sanitizeUrl(pay.bukti_url, '');
+        const safeBuktiUrl = escapeHtml(validBuktiUrl);
+        const isPdf = /\.pdf(\?|$)/i.test(validBuktiUrl);
         const tglTransfer = pay.tanggal_transfer
           ? new Date(pay.tanggal_transfer).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
           : '-';
         const verifBadge = pay.status_verifikasi
-          ? '<span style="color:#15803D; font-weight:700;">âœ“ Terverifikasi</span>'
+          ? '<span style="color:#15803D; font-weight:700;">Terverifikasi</span>'
           : '<span style="color:#D97706; font-weight:700;">Menunggu Verifikasi</span>';
 
-        const previewHtml = isPdf
-          ? `<div style="padding: 16px;">
-               <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px;">ðŸ“„ Dokumen Bukti Transfer (PDF)</div>
-               <a href="${safeBuktiUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; font-size:12px; text-decoration:none; border-radius:6px;">ðŸ” Buka File PDF Bukti Transfer</a>
-             </div>`
-          : `<img src="${safeBuktiUrl}" alt="Bukti Transfer" style="max-width: 100%; max-height: 250px; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 12px;" onerror="this.style.display='none';">
-             <div>
-               <a href="${safeBuktiUrl}" target="_blank" rel="noopener noreferrer" style="font-size: 12px; color: var(--primary); font-weight: 700; text-decoration: none;">ðŸ” Lihat Gambar Ukuran Penuh</a>
-             </div>`;
+        const previewHtml = !validBuktiUrl
+          ? '<div style="font-size:12px; color:#64748b;">Lampiran bukti transfer tidak tersedia.</div>'
+          : isPdf
+            ? `<div style="padding: 16px;">
+                 <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px;">Dokumen Bukti Transfer (PDF)</div>
+                 <a href="${safeBuktiUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; font-size:12px; text-decoration:none; border-radius:6px;">Buka File PDF Bukti Transfer</a>
+               </div>`
+            : `<img src="${safeBuktiUrl}" alt="Bukti Transfer" style="max-width: 100%; max-height: 250px; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 12px;" onerror="this.style.display='none';">
+               <div>
+                 <a href="${safeBuktiUrl}" target="_blank" rel="noopener noreferrer" style="font-size: 12px; color: var(--primary); font-weight: 700; text-decoration: none;">Lihat Gambar Ukuran Penuh</a>
+               </div>`;
 
         payBox.innerHTML = `
           <div style="font-size: 13px; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid #E2E8F0;">
@@ -341,12 +352,13 @@
       if (!window.activeOrderId) return;
 
       try {
-        const res = await fetch(`${API_BASE}/admin/orders/${window.activeOrderId}/status`, {
+        const res = await fetch(`${API_BASE}/admin/orders/${encodeURIComponent(window.activeOrderId)}/status`, {
           method: 'PUT',
           headers: authHeaders(),
           body: JSON.stringify({ status: newStatus })
         });
         const json = await res.json();
+        if (handleApiAuthError(res, json)) return;
 
         if (json.success) {
           closeReceipt();

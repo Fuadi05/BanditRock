@@ -7,9 +7,9 @@
   <title>Batu Merapi - Pusat Kerajinan Batu Alam Premium</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+    rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 
 <body>
@@ -252,8 +252,8 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/products.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       // Tunggu data produk dari API sebelum render
@@ -274,8 +274,8 @@
             const shuffledProducts = productsWithImg.sort(() => 0.5 - Math.random());
             let currentHeroIdx = 0;
             
-            // Set foto pertama
-            heroImg.src = shuffledProducts[0].image;
+            // Set foto pertama (validasi skema URL)
+            heroImg.src = window.sanitizeUrl(shuffledProducts[0].image, 'images/media__1780324962198.jpg');
             heroImg.onload = () => {
               if (heroPh) heroPh.style.display = 'none';
               heroImg.style.display = 'block';
@@ -289,7 +289,7 @@
               // Animasi memudar
               heroImg.style.opacity = 0;
               setTimeout(() => {
-                heroImg.src = shuffledProducts[currentHeroIdx].image;
+                heroImg.src = window.sanitizeUrl(shuffledProducts[currentHeroIdx].image, 'images/media__1780324962198.jpg');
                 heroImg.style.opacity = 1;
               }, 500); // Tunggu setengah transisi sebelum mengganti gambar
             }, 3000);

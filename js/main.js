@@ -11,6 +11,22 @@ window.escapeHtml = function(str) {
     .replace(/'/g, '&#39;');
 };
 
+window.sanitizeUrl = function(url, fallback = '') {
+  if (url === null || url === undefined) return fallback;
+  const str = String(url).trim();
+  if (!str || /[\u0000-\u001F\u007F"'<>]/.test(str)) return fallback;
+  if (/^images\/[a-zA-Z0-9._\-\/ ]+$/.test(str) && !str.includes('..')) {
+    return str;
+  }
+  try {
+    const parsed = new URL(str, window.location.origin);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch (_) {}
+  return fallback;
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) {
     lucide.createIcons();
@@ -343,7 +359,7 @@ async function searchTrack(query) {
 
     let productsHtml = (order.order_items && order.order_items.length > 0) ? order.order_items.map(item => {
       const prodName = escapeHtml(item.products ? item.products.nama : 'Produk');
-      const prodImg = escapeHtml(item.products && item.products.image_url ? item.products.image_url : 'images/media__1780324962198.jpg');
+      const prodImg = escapeHtml(window.sanitizeUrl(item.products && item.products.image_url, 'images/media__1780324962198.jpg'));
       const ukuranBadge = item.ukuran ? ` • Ukuran: ${escapeHtml(item.ukuran)}` : '';
       return `
       <div style="display:flex; gap:12px; margin-bottom:12px; align-items:center;">
@@ -357,9 +373,9 @@ async function searchTrack(query) {
     `;
     }).join('') : '<div style="font-size:13px; color:#64748b;">Tidak ada rincian produk</div>';
 
-    const addressParts = [order.alamat_lengkap, order.desa, order.kecamatan, order.kabupaten, order.provinsi].filter(Boolean);
-    const fullAddressHtml = addressParts.length > 0
-      ? escapeHtml(addressParts.join(', '))
+    const addressParts = [order.alamat_lengkap, order.kabupaten, order.provinsi].filter(Boolean);
+    const fullAddressHtml = (order.has_address !== false && addressParts.length > 0)
+      ? `${escapeHtml(addressParts.join(', '))} <span style="font-size:11px; color:#64748b;">(disamarkan demi privasi)</span>`
       : '<span style="color:#d97706; font-style:italic;">Belum dilengkapi (akan dilengkapi saat konfirmasi pembayaran)</span>';
 
     const confirmBtnHtml = (currentStatus === 'pending_payment' || currentStatus === 'pending')

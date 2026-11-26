@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Keranjang - Batu Merapi</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+    rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 
 <body>
@@ -352,8 +352,8 @@
     </div>
   </div>
 
-  <script src="js/products.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/products.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       renderCart();
@@ -409,7 +409,7 @@
         itemsHtml += `
           <div class="cart-item" style="border-bottom: 1px solid var(--gray-mid);">
             <div class="cart-item-img">
-              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none'">
+              <img src="${escapeHtml(window.sanitizeUrl(item.image, 'images/media__1780324962198.jpg'))}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none'">
             </div>
             <div class="cart-item-info">
               <div class="cart-item-name" style="color: var(--text-primary);">${escapeHtml(item.name)}</div>
@@ -563,7 +563,7 @@
             if (window.lucide) lucide.createIcons();
           }
 
-          window.open(waUrl, '_blank');
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
 
           if (window.showGlobalToast) {
             window.showGlobalToast(

@@ -7,9 +7,9 @@
   <title>Konfirmasi Pembayaran - Batu Merapi</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+    rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 
 <body>
@@ -360,12 +360,13 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/products.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
   <script>
     if (window.lucide) lucide.createIcons();
 
     let lastCheckedOrderId = '';
+    let orderHasRecordedAddress = false;
 
     document.addEventListener('DOMContentLoaded', () => {
       const dateInput = document.getElementById('input-tanggal');
@@ -387,9 +388,15 @@
     async function checkOrderDetails(rawOrderId) {
       const box = document.getElementById('order-lookup-box');
       const helper = document.getElementById('alamat-helper');
+      const alamatInput = document.getElementById('input-alamat');
       const cleanId = String(rawOrderId || '').trim().replace(/^#/, '');
 
       if (!cleanId) {
+        orderHasRecordedAddress = false;
+        if (alamatInput) {
+          alamatInput.disabled = false;
+          alamatInput.required = true;
+        }
         if (box) box.style.display = 'none';
         return;
       }
@@ -402,7 +409,7 @@
         box.style.display = 'block';
         box.style.borderColor = '#cbd5e1';
         box.style.background = '#f8fafc';
-        box.innerHTML = '<span style="color:#64748b;">ðŸ” Mengecek rincian pesanan...</span>';
+        box.innerHTML = '<span style="color:#64748b;">Mengecek rincian pesanan...</span>';
       }
 
       try {
@@ -410,44 +417,51 @@
         const json = await res.json();
 
         if (!json.success || !json.data) {
+          orderHasRecordedAddress = false;
+          if (alamatInput) {
+            alamatInput.disabled = false;
+            alamatInput.required = true;
+          }
           if (box) {
             box.style.borderColor = '#fca5a5';
             box.style.background = '#fef2f2';
-            box.innerHTML = `<span style="color:#dc2626; font-weight:600;">âš ï¸ ${escapeHtml(json.message || 'Nomor order tidak ditemukan. Pastikan ID pesanan sesuai.')}</span>`;
+            box.innerHTML = `<span style="color:#dc2626; font-weight:600;">${escapeHtml(json.message || 'Nomor order tidak ditemukan. Pastikan ID pesanan sesuai.')}</span>`;
           }
           setStepActive(1);
           return;
         }
 
         const order = json.data;
-        const namaInput = document.getElementById('input-nama');
         const nominalInput = document.getElementById('input-nominal');
-        const alamatInput = document.getElementById('input-alamat');
 
-        if (namaInput && !namaInput.value.trim() && order.nama_pembeli) {
-          namaInput.value = order.nama_pembeli;
-        }
         if (nominalInput && !nominalInput.value.trim() && Number(order.total_tagihan) > 0) {
           nominalInput.value = Number(order.total_tagihan);
         }
 
-        const existingAddressParts = [order.alamat_lengkap, order.desa, order.kecamatan, order.kabupaten, order.provinsi].filter(Boolean);
-        const existingAddress = existingAddressParts.join(', ');
+        const maskedDestination = [order.alamat_lengkap, order.kabupaten, order.provinsi].filter(Boolean).join(', ');
+        orderHasRecordedAddress = Boolean(order.has_address);
 
         if (alamatInput) {
-          if (existingAddress && !alamatInput.value.trim()) {
-            alamatInput.value = existingAddress;
-          }
-          if (existingAddress) {
+          if (orderHasRecordedAddress) {
+            alamatInput.value = '';
+            alamatInput.required = false;
+            alamatInput.disabled = true;
+            alamatInput.placeholder = maskedDestination
+              ? `Tercatat: ${maskedDestination} (terkunci demi keamanan)`
+              : 'Alamat pengiriman sudah tercatat saat checkout.';
             if (helper) {
               helper.style.color = '#15803d';
-              helper.textContent = 'âœ“ Alamat pengiriman dari pesanan Anda telah dimuat otomatis. Anda dapat memperbaruinya jika ada perubahan.';
+              helper.style.fontWeight = '600';
+              helper.textContent = 'Alamat pengiriman sudah tercatat dan dikunci demi keamanan. Hubungi Admin WhatsApp jika perlu perubahan alamat.';
             }
           } else {
+            alamatInput.disabled = false;
+            alamatInput.required = true;
+            alamatInput.placeholder = 'Nama jalan, RT/RW, Desa/Kelurahan, Kecamatan, Kabupaten/Kota, Provinsi, Kode Pos...';
             if (helper) {
               helper.style.color = '#d97706';
               helper.style.fontWeight = '600';
-              helper.textContent = 'âš ï¸ Pesanan ini belum memiliki detail alamat pengiriman. Mohon lengkapi alamat pengiriman di atas.';
+              helper.textContent = 'Pesanan ini belum memiliki detail alamat pengiriman. Mohon lengkapi alamat pengiriman di atas.';
             }
           }
         }
@@ -465,7 +479,7 @@
           box.style.background = '#f0fdf4';
           box.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <strong style="color:#15803d;">âœ“ Pesanan Ditemukan: ${escapeHtml(order.id)}</strong>
+              <strong style="color:#15803d;">Pesanan Ditemukan: ${escapeHtml(order.id)}</strong>
               <span style="font-size:12px; font-weight:700; color:#0f5132; background:#dcfce7; padding:2px 8px; border-radius:99px;">Tagihan: ${escapeHtml(totalFormatted)}</span>
             </div>
             <div style="font-size:12px; color:#334155;"><strong>Pemesan:</strong> ${escapeHtml(order.nama_pembeli)} &bull; <strong>Item:</strong> ${itemsSummary}</div>
@@ -478,6 +492,7 @@
         if (box) box.style.display = 'none';
       }
     }
+
 
     function handleFile(input) {
       const filePlaceholder = document.getElementById('file-placeholder');
@@ -523,11 +538,12 @@
       const tanggalTransfer = document.getElementById('input-tanggal').value;
       const rawNominal = document.getElementById('input-nominal').value.replace(/\D/g, '');
       const noRekening = document.getElementById('input-norek').value.trim();
-      const alamatLengkap = document.getElementById('input-alamat').value.trim();
+      const alamatEl = document.getElementById('input-alamat');
+      const alamatLengkap = alamatEl ? alamatEl.value.trim() : '';
       const catatan = document.getElementById('input-catatan').value.trim();
       const fileInput = document.getElementById('input-bukti');
 
-      if (!alamatLengkap) {
+      if (!orderHasRecordedAddress && !alamatLengkap) {
         alert('Harap lengkapi Alamat Lengkap Pengiriman terlebih dahulu.');
         return;
       }
@@ -545,7 +561,9 @@
       formData.append('no_rekening', noRekening);
       formData.append('tanggal_transfer', tanggalTransfer);
       formData.append('nominal', rawNominal || '0');
-      formData.append('alamat_lengkap', alamatLengkap);
+      if (!orderHasRecordedAddress && alamatLengkap) {
+        formData.append('alamat_lengkap', alamatLengkap);
+      }
       formData.append('catatan', catatan);
       formData.append('bukti', fileInput.files[0]);
 
@@ -591,6 +609,13 @@
       const box = document.getElementById('order-lookup-box');
       if (box) box.style.display = 'none';
       lastCheckedOrderId = '';
+      orderHasRecordedAddress = false;
+      const alamatEl = document.getElementById('input-alamat');
+      if (alamatEl) {
+        alamatEl.disabled = false;
+        alamatEl.required = true;
+        alamatEl.placeholder = 'Nama jalan, RT/RW, Desa/Kelurahan, Kecamatan, Kabupaten/Kota, Provinsi, Kode Pos...';
+      }
 
       const dateInput = document.getElementById('input-tanggal');
       if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];

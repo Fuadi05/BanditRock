@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Detail Produk - Batu Merapi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 
@@ -189,13 +189,14 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/products.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
   <script>
     let currentProduct = null;
     let activeSize = 'Besar';
     let qty = 1;
     let sizes = ['Kecil', 'Sedang', 'Besar', 'Ekstra Besar'];
+    let galleryImages = [];
 
     document.addEventListener('DOMContentLoaded', async () => {
       if (typeof window.fetchProducts === 'function') {
@@ -282,15 +283,17 @@
       activeSize = sizes[0];
       renderSizes();
 
-      // Gallery
-      const images = [currentProduct.image, currentProduct.image2, currentProduct.image3, currentProduct.image4].filter(Boolean);
-      if (images.length === 0) images.push('https://via.placeholder.com/600');
+      // Gallery (sanitasi URL & hindari interpolasi string URL ke inline onclick)
+      galleryImages = [currentProduct.image, currentProduct.image2, currentProduct.image3, currentProduct.image4]
+        .map(u => window.sanitizeUrl(u, ''))
+        .filter(Boolean);
+      if (galleryImages.length === 0) galleryImages.push('images/media__1780324962198.jpg');
       
       let thumbHtml = '';
-      images.forEach((imgUrl, i) => {
+      galleryImages.forEach((imgUrl, i) => {
         const safeUrl = escapeHtml(imgUrl);
         thumbHtml += `
-          <div class="gallery-thumb ${i===0 ? 'active' : ''}" onclick="changeThumb(this, '${safeUrl}')" style="border: 2px solid ${i===0 ? 'var(--green-primary)' : 'transparent'}; cursor: pointer;">
+          <div class="gallery-thumb ${i===0 ? 'active' : ''}" onclick="changeThumb(this, ${i})" style="border: 2px solid ${i===0 ? 'var(--green-primary)' : 'transparent'}; cursor: pointer;">
             <img src="${safeUrl}" alt="Thumb ${i+1}" onerror="this.style.display='none'" style="width:100%; height:100%; object-fit:cover;">
           </div>
         `;
@@ -298,7 +301,7 @@
       document.getElementById('gallery-thumbs').innerHTML = thumbHtml;
       
       document.getElementById('gallery-main').innerHTML = `
-        <img id="main-img-display" src="${escapeHtml(images[0])}" alt="${escapeHtml(currentProduct.name)}" style="width:100%; height:100%; object-fit:cover; border-radius:12px;" onerror="this.style.display='none'">
+        <img id="main-img-display" src="${escapeHtml(galleryImages[0])}" alt="${escapeHtml(currentProduct.name)}" style="width:100%; height:100%; object-fit:cover; border-radius:12px;" onerror="this.style.display='none'">
       `;
 
       // Related
@@ -310,28 +313,31 @@
       }
     }
 
-    function changeThumb(el, imgUrl) {
+    function changeThumb(el, imgIndex) {
       document.querySelectorAll('.gallery-thumb').forEach(t => {
         t.classList.remove('active');
         t.style.borderColor = 'transparent';
       });
       el.classList.add('active');
       el.style.borderColor = 'var(--green-primary)';
+      const imgUrl = galleryImages[Number(imgIndex)];
       if (imgUrl) document.getElementById('main-img-display').src = imgUrl;
     }
 
     function renderSizes() {
       const container = document.getElementById('size-options');
-      container.innerHTML = sizes.map(s => `
-        <button onclick="setActiveSize('${s}')" class="size-btn ${activeSize === s ? 'active' : ''}" style="padding: 8px 16px; border-radius: 6px; border: 1.5px solid ${activeSize === s ? 'var(--green-primary)' : 'var(--gray-mid)'}; font-size: 13px; font-weight: 600; cursor: pointer; background: ${activeSize === s ? 'var(--grad-primary)' : 'var(--white)'}; color: ${activeSize === s ? 'var(--white)' : 'var(--text-secondary)'}; transition: all 0.2s;">
-          ${s}
+      container.innerHTML = sizes.map((s, idx) => `
+        <button type="button" onclick="setActiveSizeByIndex(${idx})" class="size-btn ${activeSize === s ? 'active' : ''}" style="padding: 8px 16px; border-radius: 6px; border: 1.5px solid ${activeSize === s ? 'var(--green-primary)' : 'var(--gray-mid)'}; font-size: 13px; font-weight: 600; cursor: pointer; background: ${activeSize === s ? 'var(--grad-primary)' : 'var(--white)'}; color: ${activeSize === s ? 'var(--white)' : 'var(--text-secondary)'}; transition: all 0.2s;">
+          ${escapeHtml(s)}
         </button>
       `).join('');
     }
 
-    window.setActiveSize = function(s) {
-      activeSize = s;
-      renderSizes();
+    window.setActiveSizeByIndex = function(idx) {
+      if (sizes[idx] !== undefined) {
+        activeSize = sizes[idx];
+        renderSizes();
+      }
     }
 
     window.changeQty = function(delta) {
