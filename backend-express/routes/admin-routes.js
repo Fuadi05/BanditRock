@@ -18,6 +18,11 @@ const {
   validateFileMagicBytes,
   sanitizeHttpUrl
 } = require('../utils/security')
+const {
+  PRODUCTS_BUCKET,
+  signPaymentProofs,
+  invalidateProductCache
+} = require('../utils/storage')
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -197,9 +202,10 @@ router.post('/upload', upload.single('image'), async (req, res) => {
 
     const { error: uploadError } = await supabase
       .storage
-      .from('bukti-transfer')
+      .from(PRODUCTS_BUCKET)
       .upload(filePath, req.file.buffer, {
         contentType: verifiedFile.mime,
+        cacheControl: '2592000',
         upsert: false
       })
 
@@ -207,7 +213,7 @@ router.post('/upload', upload.single('image'), async (req, res) => {
 
     const { data: publicUrlData } = supabase
       .storage
-      .from('bukti-transfer')
+      .from(PRODUCTS_BUCKET)
       .getPublicUrl(filePath)
 
     res.json({ success: true, url: publicUrlData.publicUrl })
@@ -355,6 +361,7 @@ router.post('/produk', async (req, res) => {
 
     if (error) throw error
 
+    invalidateProductCache()
     res.status(201).json({
       success: true,
       message: '✅ Produk berhasil ditambahkan!',
@@ -390,6 +397,7 @@ router.put('/produk/:id/status', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Produk tidak ditemukan.' })
     }
 
+    invalidateProductCache()
     res.json({
       success: true,
       message: `Status produk berhasil diubah menjadi ${is_active ? 'Aktif' : 'Tidak Aktif'}`,
@@ -476,6 +484,7 @@ router.put('/produk/:id', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Produk tidak ditemukan.' })
     }
 
+    invalidateProductCache()
     res.json({
       success: true,
       message: '✅ Produk berhasil diperbarui!',
@@ -506,6 +515,7 @@ router.delete('/produk/:id', async (req, res) => {
 
     if (error) throw error
 
+    invalidateProductCache()
     res.json({
       success: true,
       message: '🗑️ Produk berhasil dihapus!'
@@ -609,7 +619,8 @@ router.get('/orders', async (req, res) => {
         .order('created_at', { ascending: false })
 
       if (paymentsData) {
-        paymentsData.forEach(p => {
+        const signedPayments = await signPaymentProofs(supabase, paymentsData)
+        signedPayments.forEach(p => {
           if (!paymentsMap[p.order_id]) paymentsMap[p.order_id] = []
           paymentsMap[p.order_id].push(p)
         })
@@ -667,6 +678,7 @@ router.put('/orders/:id/status', async (req, res) => {
         .eq('order_id', id)
     }
 
+    invalidateProductCache()
     res.json({
       success: true,
       message: `Status order "${id}" berhasil diubah menjadi "${status}".`
@@ -809,7 +821,8 @@ router.get('/verifikasi', async (req, res) => {
       ;(customRes.data || []).forEach(o => { ordersMap[o.id] = o })
     }
 
-    const data = (payments || []).map(p => ({
+    const signedPayments = await signPaymentProofs(supabase, payments || [])
+    const data = signedPayments.map(p => ({
       ...p,
       orders: ordersMap[p.order_id] || null
     }))
@@ -878,6 +891,7 @@ router.put('/verifikasi/:id', async (req, res) => {
 
       if (updateOrderErr) throw updateOrderErr
 
+      invalidateProductCache()
       res.json({
         success: true,
         message: `✅ Pembayaran untuk order "${payment.order_id}" telah DISETUJUI dan dicatat sebagai LUNAS.`,
@@ -1174,7 +1188,8 @@ router.get('/custom-orders', async (req, res) => {
         .order('created_at', { ascending: false })
 
       if (paymentsData) {
-        paymentsData.forEach(p => {
+        const signedPayments = await signPaymentProofs(supabase, paymentsData)
+        signedPayments.forEach(p => {
           if (!paymentsMap[p.order_id]) paymentsMap[p.order_id] = []
           paymentsMap[p.order_id].push(p)
         })

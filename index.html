@@ -4,350 +4,334 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Batu Merapi - Pusat Kerajinan Batu Alam Premium</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <title>Batu Merapi - Pusat Kerajinan Batu Alam Premium Magelang</title>
+  <meta name="description" content="Batu Merapi (Syarif Art Stone) menyediakan wastafel batu alam, cobek ukir, patung taman, dan ornamen dinding langsung dari pengrajin kaki Gunung Merapi, Magelang.">
+  <link rel="canonical" href="https://batumerapi.biz.id/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Batu Merapi">
+  <meta property="og:title" content="Batu Merapi - Pusat Kerajinan Batu Alam Premium Magelang">
+  <meta property="og:description" content="Koleksi wastafel, cobek ukir, patung taman, dan ornamen batu alam berkualitas tinggi langsung dari pengrajin ahli kaki Gunung Merapi.">
+  <meta property="og:url" content="https://batumerapi.biz.id/">
+  <meta property="og:image" content="https://batumerapi.biz.id/images/og-batumerapi.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Batu Merapi - Pusat Kerajinan Batu Alam Premium">
+  <meta name="twitter:description" content="Kerajinan batu alam premium langsung dari pengrajin kaki Gunung Merapi, Magelang.">
+  <meta name="twitter:image" content="https://batumerapi.biz.id/images/og-batumerapi.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://eclrrunfkcklctbengnu.supabase.co" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Batu Merapi",
+    "alternateName": "Syarif Art Stone",
+    "url": "https://batumerapi.biz.id/",
+    "image": "https://batumerapi.biz.id/images/og-batumerapi.jpg",
+    "telephone": "+6287846725184",
+    "email": "info@batumerapi.id",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Banaran RT 04 / RW 16, Sedayu, Kec. Muntilan",
+      "addressLocality": "Magelang",
+      "addressRegion": "Jawa Tengah",
+      "postalCode": "56412",
+      "addressCountry": "ID"
+    },
+    "openingHours": "Mo-Sa 08:00-17:00",
+    "sameAs": [
+      "https://www.instagram.com/batu_merapi/",
+      "https://www.facebook.com/syarif.art.stone/"
+    ]
+  }
+  </script>
 </head>
 
-<body>
+<body data-page="home">
+  <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
 
-  <!-- TopBar -->
-  <div class="topbar" id="topbar">
-    Selamat datang di Batu Merapi! Dapatkan kerajinan batu alam berkualitas terbaik untuk hunian Anda.
-    <button class="topbar-close" onclick="document.getElementById('topbar').style.display='none'" aria-label="Tutup"><i
-        data-lucide="x" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></button>
-  </div>
-
-  <!-- Navbar -->
-  <nav class="navbar" onclick="document.getElementById('nav-katalog-dropdown').style.display='none'">
-    <div class="navbar-inner" onclick="event.stopPropagation()">
-      <a href="index.html" class="navbar-logo">BATU<br />MERAPI</a>
-
-      <div class="navbar-nav">
-        <a href="index.html" class="active">Beranda</a>
-        <div style="position: relative;">
-          <button id="nav-katalog-btn">
-            Katalog
-            <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
-          </button>
-          <div id="nav-katalog-dropdown" style="background: var(--white); display:none; position: absolute; top: 110%; left: 0; border: 1px solid var(--gray-mid); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.1); min-width: 170px; z-index: 100; padding: 6px 0;">
-            <a href="katalog.html"
-              style="display: block; padding: 9px 18px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--gray-light);">Semua
-              Produk</a>
-            <a href="katalog.html?kategori=Alat Dapur" style="display: block; padding: 9px 18px; font-size: 13px;">Alat
-              Dapur</a>
-            <a href="katalog.html?kategori=Interior"
-              style="display: block; padding: 9px 18px; font-size: 13px;">Interior</a>
-            <a href="katalog.html?kategori=Eksterior"
-              style="display: block; padding: 9px 18px; font-size: 13px;">Eksterior</a>
-            <a href="katalog.html?kategori=Ornamen Dinding"
-              style="display: block; padding: 9px 18px; font-size: 13px;">Ornamen Dinding</a>
-            <a href="custom-produk.html" style="display: block; padding: 9px 18px; font-size: 13px;">Custom Produk</a>
-          </div>
-        </div>
-        <a href="cara-pesan.html">Cara Pesan</a>
-        <a href="konfirmasi.html">Konfirmasi Pembayaran</a>
-        <a href="tentang.html">Tentang Kami</a>
-      </div>
-
-      <div class="navbar-right">
-        <form id="navbar-search-form" style="display: contents;">
-          <div class="search-bar">
-            <button type="submit"
-              style="background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center;">
-              <i data-lucide="search" style="width:16px; height:16px; color:var(--gray-text);"></i>
-            </button>
-            <input type="text" id="navbar-search-input" placeholder="Cari Produk">
-          </div>
-        </form>
-        <a href="keranjang.html" class="cart-btn">
-          <i data-lucide="shopping-cart" style="width:20px; height:20px;"></i>
-          <span class="cart-badge" id="navbar-cart-badge" style="display:none;">0</span>
-        </a>
-        <button id="hamburger-btn" class="hamburger">
-          <i data-lucide="menu" style="width:24px; height:24px;"></i>
-        </button>
-      </div>
+  <header>
+    <!-- TopBar -->
+    <div class="topbar" id="topbar">
+      Selamat datang di Batu Merapi! Dapatkan kerajinan batu alam berkualitas terbaik untuk hunian Anda.
+      <button type="button" class="topbar-close" aria-label="Tutup pengumuman"><i data-lucide="x" style="width: 18px; height: 18px;"></i></button>
     </div>
-  </nav>
+
+    <!-- Navbar -->
+    <nav class="navbar" aria-label="Navigasi utama">
+      <div class="navbar-inner">
+        <a href="/" class="navbar-logo">BATU<br />MERAPI</a>
+
+        <div class="navbar-nav">
+          <a href="/" class="active" aria-current="page">Beranda</a>
+          <div style="position: relative;">
+            <button type="button" id="nav-katalog-btn" aria-expanded="false" aria-haspopup="true">
+              Katalog
+              <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
+            </button>
+            <div id="nav-katalog-dropdown" style="background: var(--white); display:none; position: absolute; top: 110%; left: 0; border: 1px solid var(--gray-mid); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.1); min-width: 170px; z-index: 100; padding: 6px 0;">
+              <a href="/katalog" style="display: block; padding: 9px 18px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--gray-light);">Semua Produk</a>
+              <a href="/katalog?kategori=Alat%20Dapur" style="display: block; padding: 9px 18px; font-size: 13px;">Alat Dapur</a>
+              <a href="/katalog?kategori=Interior" style="display: block; padding: 9px 18px; font-size: 13px;">Interior</a>
+              <a href="/katalog?kategori=Eksterior" style="display: block; padding: 9px 18px; font-size: 13px;">Eksterior</a>
+              <a href="/katalog?kategori=Ornamen%20Dinding" style="display: block; padding: 9px 18px; font-size: 13px;">Ornamen Dinding</a>
+              <a href="/custom-produk" style="display: block; padding: 9px 18px; font-size: 13px;">Custom Produk</a>
+            </div>
+          </div>
+          <a href="/cara-pesan">Cara Pesan</a>
+          <a href="/konfirmasi">Konfirmasi Pembayaran</a>
+          <a href="/tentang">Tentang Kami</a>
+        </div>
+
+        <div class="navbar-right">
+          <form id="navbar-search-form" class="navbar-search-form" role="search" style="display: contents;">
+            <div class="search-bar">
+              <button type="submit" class="search-bar-btn" aria-label="Cari produk">
+                <i data-lucide="search" style="width:18px; height:18px;"></i>
+              </button>
+              <label for="navbar-search-input" class="visually-hidden">Cari produk batu alam</label>
+              <input type="search" id="navbar-search-input" name="q" placeholder="Cari Produk">
+            </div>
+          </form>
+          <a href="/keranjang" class="cart-btn" aria-label="Keranjang belanja">
+            <i data-lucide="shopping-cart" style="width:20px; height:20px;"></i>
+            <span class="cart-badge" id="navbar-cart-badge" style="display:none;">0</span>
+          </a>
+          <button type="button" id="hamburger-btn" class="hamburger" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu">
+            <i data-lucide="menu" style="width:24px; height:24px;"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
 
   <!-- Mobile Menu -->
-  <div id="mobile-menu" class="mobile-menu">
-    <button id="mobile-menu-close" class="mobile-menu-close">
+  <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu navigasi" inert>
+    <button type="button" id="mobile-menu-close" class="mobile-menu-close" aria-label="Tutup menu navigasi">
       <i data-lucide="x" style="width:24px; height:24px;"></i>
     </button>
-    <a href="index.html">Beranda</a>
+    <a href="/">Beranda</a>
     <div class="mobile-dropdown">
-      <button class="mobile-dropdown-btn" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border: none; border-bottom: 1px solid var(--gray-mid); background: none; font-size: inherit; font-family: inherit; font-weight: 500; color: var(--text-primary); cursor: pointer; text-align: left;">
+      <button type="button" class="mobile-dropdown-btn" aria-expanded="false" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border: none; border-bottom: 1px solid var(--gray-mid); background: none; font-size: inherit; font-family: inherit; font-weight: 500; color: var(--text-primary); cursor: pointer; text-align: left;">
         Katalog <i data-lucide="chevron-down" style="width:16px; height:16px;"></i>
       </button>
       <div class="mobile-dropdown-content" style="display: none; flex-direction: column; padding-left: 16px; margin-top: 8px;">
-        <a href="katalog.html">Semua Produk</a>
-        <a href="katalog.html?kategori=Alat Dapur">Alat Dapur</a>
-        <a href="katalog.html?kategori=Interior">Interior</a>
-        <a href="katalog.html?kategori=Eksterior">Eksterior</a>
-        <a href="katalog.html?kategori=Ornamen Dinding">Ornamen Dinding</a>
-        <a href="custom-produk.html">Custom Produk</a>
+        <a href="/katalog">Semua Produk</a>
+        <a href="/katalog?kategori=Alat%20Dapur">Alat Dapur</a>
+        <a href="/katalog?kategori=Interior">Interior</a>
+        <a href="/katalog?kategori=Eksterior">Eksterior</a>
+        <a href="/katalog?kategori=Ornamen%20Dinding">Ornamen Dinding</a>
+        <a href="/custom-produk">Custom Produk</a>
       </div>
     </div>
-    <a href="cara-pesan.html">Cara Pesan</a>
-    <a href="konfirmasi.html">Konfirmasi Pembayaran</a>
-    <a href="tentang.html">Tentang Kami</a>
+    <a href="/cara-pesan">Cara Pesan</a>
+    <a href="/konfirmasi">Konfirmasi Pembayaran</a>
+    <a href="/tentang">Tentang Kami</a>
   </div>
 
-  <!-- Hero -->
-  <section class="hero-section">
-    <div class="hero-inner">
-      <div class="hero-content">
-        <h1 class="hero-title" style="text-transform: none; letter-spacing: 0.5px;">
-          TEMUKAN<br />KERAJINAN BATU<br />FAVORITMU
-        </h1>
-        <p class="hero-desc" style="max-width: 500px;">
-          Koleksi wastafel, cobek estetik, hingga dekorasi taman berkualitas tinggi yang dikerjakan langsung oleh
-          pengrajin ahli untuk hunian premium Anda.
-        </p>
-        <div class="hero-buttons">
-          <a href="katalog.html" class="btn-primary"
-            style="background: var(--grad-primary); border-radius: 9999px; padding: 12px 28px;">Belanja Sekarang</a>
-          <a href="https://wa.me/6287846725184" target="_blank" rel="noopener noreferrer" class="btn-primary"
-            style="background: var(--grad-primary); border-radius: 9999px; padding: 12px 28px; display: inline-flex; align-items: center; gap: 8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 2px;">
-              <path
-                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.455 5.703 1.458h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-            </svg>
-            Hubungi
-          </a>
-        </div>
-      </div>
-      <div class="hero-image">
-        <div id="hero-img-ph" class="hero-img-ph" style="display:flex; flex-direction: column; background: #f8fafc;">
-          <i data-lucide="loader-2" style="width:36px; height:36px; color:var(--primary); animation: spin 2s linear infinite;"></i>
-          <span style="font-size: 13px; color: var(--gray-text); margin-top: 12px; font-weight: 500;">Memuat Koleksi...</span>
-        </div>
-        <img id="hero-slider-img" src="" alt="Hero Stone Craft"
-          style="transition: opacity 0.5s ease-in-out; opacity: 0; display: none;" />
-      </div>
-      <style>
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-      </style>
-    </div>
-  </section>
-
-  <!-- Partner Strip -->
-  <div class="partner-strip" style="background: var(--grad-primary);">
-    <div class="partner-track" id="partner-track"></div>
-  </div>
-
-  <!-- Cek Pesanan -->
-  <section style="padding: 56px 0; border-bottom: 1px solid var(--gray-mid);">
-    <div class="container" style="text-align: center; max-width: 640px;">
-      <h2
-        style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 800; color: var(--green-dark); margin-bottom: 8px; text-transform: none;">
-        Cek Status Pesanan Anda
-      </h2>
-      <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;">
-        Masukkan nomor order Anda untuk memantau status pembuatan dan pengiriman produk batu alam Anda secara real-time.
-      </p>
-      <form onsubmit="event.preventDefault(); openTrackModal(document.getElementById('lacak-input-home').value.trim())"
-        style="display: flex; gap: 8px; padding: 6px; border-radius: 10px; box-shadow: var(--shadow-sm); border: 1px solid var(--gray-mid);">
-        <div style="display: flex; align-items: center; gap: 8px; flex: 1; padding-left: 10px;">
-          <span style="color: var(--gray-text); font-size: 16px; display: inline-flex; align-items: center;"><i
-              data-lucide="search" style="width: 1em; height: 1em;"></i></span>
-          <input id="lacak-input-home" required placeholder="Masukkan nomor order Anda"
-            style="border: none; outline: none; width: 100%; font-size: 14px; color: var(--text-primary);">
-        </div>
-        <button type="submit" class="btn-primary"
-          style="background: var(--grad-primary); padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 700;">
-          Cek Pesanan
-        </button>
-      </form>
-    </div>
-  </section>
-
-  <!-- Produk Baru -->
-  <section class="home-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Produk baru</h2>
-        <a href="katalog.html?sort=Terbaru" class="section-link" style="color: var(--green-primary);">Lihat Semua <i data-lucide="arrow-right"
-            style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></a>
-      </div>
-      <div class="product-grid" id="new-products-grid"></div>
-    </div>
-  </section>
-
-  <!-- Terlaris -->
-  <section class="home-section gray-bg" style="">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Terlaris</h2>
-        <a href="katalog.html?sort=Terpopuler" class="section-link" style="color: var(--green-primary);">Lihat Semua <i
-            data-lucide="arrow-right"
-            style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></a>
-      </div>
-      <div class="product-grid" id="bestseller-grid"></div>
-    </div>
-  </section>
-
-  <!-- Kategori -->
-  <section class="home-section" style="padding: 40px 0;">
-    <div class="container">
-      <div style="background: #F1F5F9; border-radius: 24px; padding: 36px 28px;">
-        <div class="section-header" style="margin-bottom: 28px; text-align: center;">
-          <h2 class="section-title" style="text-align: center; font-size: 26px; font-weight: 900; letter-spacing: -0.5px; text-transform: uppercase; color: #1E293B; margin: 0 auto; flex: 1;">Kategori</h2>
-        </div>
-        <div class="category-grid" id="category-grid"
-          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;"></div>
-
-        <!-- Banner Custom Produk (Sesuai UI/UX Design) -->
-        <div class="custom-produk-banner" style="background: #ffffff; border-radius: 16px; padding: 32px 24px; margin-top: 24px; border: 1px solid #E2E8F0; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
-          <div style="text-align: left; font-size: 18px; font-weight: 800; color: #15803D; margin-bottom: 8px;">Custom Produk</div>
-          <div style="text-align: center; padding: 12px 0 8px;">
-            <h3 style="font-size: 26px; font-weight: 900; color: #15803D; letter-spacing: -0.5px; text-transform: uppercase; margin: 0 0 20px 0; font-family: inherit;">HUBUNGI KONTAK KAMI</h3>
-            <a href="https://wa.me/6287846725184?text=Halo%20Syarif%20Art%20Stone,%20saya%20ingin%20konsultasi%20Custom%20Produk" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); color: #ffffff; padding: 10px 32px; border-radius: 9999px; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35); transition: transform 0.2s;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <h1 class="hero-title" style="text-transform: none; letter-spacing: 0.5px;">
+            TEMUKAN<br />KERAJINAN BATU<br />FAVORITMU
+          </h1>
+          <p class="hero-desc" style="max-width: 500px;">
+            Koleksi wastafel, cobek estetik, hingga dekorasi taman berkualitas tinggi yang dikerjakan langsung oleh
+            pengrajin ahli untuk hunian premium Anda.
+          </p>
+          <div class="hero-buttons">
+            <a href="/katalog" class="btn-primary" style="background: var(--grad-primary); border-radius: 9999px; padding: 12px 28px; min-height: 44px;">Belanja Sekarang</a>
+            <a href="https://wa.me/6287846725184" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: var(--grad-primary); border-radius: 9999px; padding: 12px 28px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.455 5.703 1.458h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
               </svg>
-              <span>Hubungi</span>
+              Hubungi
             </a>
           </div>
         </div>
+        <div class="hero-image">
+          <img id="hero-slider-img" class="hero-img" src="images/hero-utama.webp" alt="Wastafel batu alam ukir karya pengrajin Batu Merapi" width="480" height="440" fetchpriority="high" decoding="async">
+        </div>
+      </div>
+    </section>
+
+    <!-- Partner Strip (static HTML untuk 0 CLS & aksesibilitas screen reader) -->
+    <div class="partner-strip">
+      <div class="partner-track" id="partner-track">
+        <div class="partner-group">
+          <div class="partner-badge">
+            <img src="images/logo-pemkab.png" alt="Logo Pemkab Magelang" width="123" height="32" decoding="async">
+          </div>
+          <div class="partner-badge">
+            <img src="images/logo-geopark.png" alt="Logo Geopark Dieng" width="107" height="32" decoding="async">
+          </div>
+        </div>
+        <div class="partner-group" aria-hidden="true">
+          <div class="partner-badge"><img src="images/logo-pemkab.png" alt="" width="123" height="32" decoding="async"></div>
+          <div class="partner-badge"><img src="images/logo-geopark.png" alt="" width="107" height="32" decoding="async"></div>
+        </div>
+        <div class="partner-group" aria-hidden="true">
+          <div class="partner-badge"><img src="images/logo-pemkab.png" alt="" width="123" height="32" decoding="async"></div>
+          <div class="partner-badge"><img src="images/logo-geopark.png" alt="" width="107" height="32" decoding="async"></div>
+        </div>
+        <div class="partner-group" aria-hidden="true">
+          <div class="partner-badge"><img src="images/logo-pemkab.png" alt="" width="123" height="32" decoding="async"></div>
+          <div class="partner-badge"><img src="images/logo-geopark.png" alt="" width="107" height="32" decoding="async"></div>
+        </div>
+        <div class="partner-group" aria-hidden="true">
+          <div class="partner-badge"><img src="images/logo-pemkab.png" alt="" width="123" height="32" decoding="async"></div>
+          <div class="partner-badge"><img src="images/logo-geopark.png" alt="" width="107" height="32" decoding="async"></div>
+        </div>
+        <div class="partner-group" aria-hidden="true">
+          <div class="partner-badge"><img src="images/logo-pemkab.png" alt="" width="123" height="32" decoding="async"></div>
+          <div class="partner-badge"><img src="images/logo-geopark.png" alt="" width="107" height="32" decoding="async"></div>
+        </div>
       </div>
     </div>
-  </section>
 
-  <!-- CTA -->
-  <section class="cta-section">
-    <div class="cta-inner" style="display: flex; justify-content: center; align-items: center; text-align: center;">
-      <h2 class="cta-title" style="margin: 0; font-size: 30px; letter-spacing: -1px; text-transform: none;">
-        Pesan Produk Favoritmu Sekarang
-      </h2>
-    </div>
-  </section>
+    <!-- Cek Pesanan -->
+    <section style="padding: 56px 0; border-bottom: 1px solid var(--gray-mid);">
+      <div class="container" style="text-align: center; max-width: 640px;">
+        <h2 style="font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 800; color: var(--green-dark); margin-bottom: 8px; text-transform: none;">
+          Cek Status Pesanan Anda
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;">
+          Masukkan nomor order Anda untuk memantau status pembuatan dan pengiriman produk batu alam Anda secara real-time.
+        </p>
+        <form id="lacak-form-home" class="home-track-form">
+          <div style="display: flex; align-items: center; gap: 8px; flex: 1; padding-left: 10px;">
+            <span style="color: var(--gray-text); font-size: 16px; display: inline-flex; align-items: center;" aria-hidden="true"><i data-lucide="search" style="width: 1em; height: 1em;"></i></span>
+            <label for="lacak-input-home" class="visually-hidden">Nomor order untuk dilacak</label>
+            <input id="lacak-input-home" type="text" required placeholder="Masukkan nomor order Anda" class="home-track-input">
+          </div>
+          <button type="submit" class="btn-primary" style="background: var(--grad-primary); padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; min-height: 44px;">
+            Cek Pesanan
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Produk Baru -->
+    <section class="home-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Produk baru</h2>
+          <a href="/katalog?sort=Terbaru" class="section-link" style="color: var(--green-dark);">Lihat Semua <i data-lucide="arrow-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></a>
+        </div>
+        <div class="product-grid product-grid--loading" id="new-products-grid"></div>
+      </div>
+    </section>
+
+    <!-- Terlaris -->
+    <section class="home-section gray-bg">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Terlaris</h2>
+          <a href="/katalog?sort=Terpopuler" class="section-link" style="color: var(--green-dark);">Lihat Semua <i data-lucide="arrow-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></a>
+        </div>
+        <div class="product-grid product-grid--loading" id="bestseller-grid"></div>
+      </div>
+    </section>
+
+    <!-- Kategori (static HTML dengan WebP teroptimasi & loading=lazy untuk 0 CLS) -->
+    <section class="home-section" style="padding: 40px 0;">
+      <div class="container">
+        <div style="background: #F1F5F9; border-radius: 24px; padding: 36px 28px;">
+          <div class="section-header" style="margin-bottom: 28px; text-align: center;">
+            <h2 class="section-title" style="text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase; color: #1E293B; margin: 0 auto; flex: 1;">Kategori</h2>
+          </div>
+          <div class="category-grid" id="category-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+            <a href="/katalog?kategori=Alat%20Dapur" class="cat-card">
+              <img src="images/cat-alat-dapur.webp" alt="Kategori Alat Dapur Batu Alam" width="520" height="293" loading="lazy" decoding="async">
+              <div class="cat-label" style="background: linear-gradient(to top, rgba(4, 120, 87, 0.92) 10%, transparent 100%);">
+                <span style="font-size: 16px; font-weight: 800;">Alat Dapur</span>
+              </div>
+            </a>
+            <a href="/katalog?kategori=Interior" class="cat-card">
+              <img src="images/cat-interior.webp" alt="Kategori Interior Batu Alam" width="520" height="293" loading="lazy" decoding="async">
+              <div class="cat-label" style="background: linear-gradient(to top, rgba(4, 120, 87, 0.92) 10%, transparent 100%);">
+                <span style="font-size: 16px; font-weight: 800;">Interior</span>
+              </div>
+            </a>
+            <a href="/katalog?kategori=Eksterior" class="cat-card">
+              <img src="images/cat-eksterior.webp" alt="Kategori Eksterior dan Patung Taman" width="520" height="293" loading="lazy" decoding="async">
+              <div class="cat-label" style="background: linear-gradient(to top, rgba(4, 120, 87, 0.92) 10%, transparent 100%);">
+                <span style="font-size: 16px; font-weight: 800;">Eksterior</span>
+              </div>
+            </a>
+            <a href="/katalog?kategori=Ornamen%20Dinding" class="cat-card">
+              <img src="images/cat-ornamen-dinding.webp" alt="Kategori Ornamen Dinding Batu Ukir" width="520" height="293" loading="lazy" decoding="async">
+              <div class="cat-label" style="background: linear-gradient(to top, rgba(4, 120, 87, 0.92) 10%, transparent 100%);">
+                <span style="font-size: 16px; font-weight: 800;">Ornamen Dinding</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Banner Custom Produk -->
+          <div class="custom-produk-banner" style="background: #ffffff; border-radius: 16px; padding: 32px 24px; margin-top: 24px; border: 1px solid #E2E8F0; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+            <div style="text-align: left; font-size: 18px; font-weight: 800; color: var(--green-dark); margin-bottom: 8px;">Custom Produk</div>
+            <div style="text-align: center; padding: 12px 0 8px;">
+              <h3 style="font-size: 26px; font-weight: 800; color: var(--green-dark); letter-spacing: -0.5px; text-transform: uppercase; margin: 0 0 20px 0; font-family: inherit;">HUBUNGI KONTAK KAMI</h3>
+              <a href="https://wa.me/6287846725184?text=Halo%20Batu%20Merapi%20(Syarif%20Art%20Stone),%20saya%20ingin%20konsultasi%20Custom%20Produk" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--grad-primary); color: #ffffff; padding: 12px 32px; min-height: 44px; border-radius: 9999px; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.35);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.455 5.703 1.458h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                </svg>
+                <span>Hubungi</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <div class="cta-inner" style="display: flex; justify-content: center; align-items: center; text-align: center;">
+        <h2 class="cta-title" style="margin: 0; font-size: 30px; letter-spacing: -1px; text-transform: none;">
+          Pesan Produk Favoritmu Sekarang
+        </h2>
+      </div>
+    </section>
+  </main>
 
   <!-- Footer -->
   <footer class="footer">
     <div class="footer-inner">
-      <div
-        style="display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 auto; max-width: 520px;">
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 auto; max-width: 520px;">
         <div class="footer-logo" style="letter-spacing: 1px;">BATU<br />MERAPI</div>
         <p class="footer-desc">
           Pusat kerajinan batu alam premium dan ornamen tradisional berkualitas tinggi langsung dari kaki Gunung Merapi,
           Magelang. Kami memadukan nilai seni tradisional dengan desain modern.
         </p>
         <div class="footer-socials" style="justify-content: center; margin-bottom: 16px;">
-          <!-- Icons omitted for brevity, keeping structure -->
-          <a href="#" class="social-btn">X</a>
-          <a href="#" class="social-btn">FB</a>
-          <a href="#" class="social-btn">IG</a>
+          <a href="https://www.instagram.com/batu_merapi/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram Batu Merapi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+          <a href="https://www.facebook.com/syarif.art.stone/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Facebook Batu Merapi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
         </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span class="footer-copy">Batu Merapi Â© 2015â€“2026, All Rights Reserved</span>
-
+      <span class="footer-copy">Batu Merapi &copy; 2015&ndash;2026, All Rights Reserved</span>
     </div>
   </footer>
 
-  <script src="js/products.js?v=5"></script>
-  <script src="js/main.js?v=5"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-      // Tunggu data produk dari API sebelum render
-      if (typeof window.fetchProducts === 'function') {
-        await window.fetchProducts();
-      }
-
-      // 2. Hero Image Slider Logic (randomized products)
-      if (window.products && window.products.length > 0) {
-        const heroImg = document.getElementById('hero-slider-img');
-        const heroPh = document.getElementById('hero-img-ph');
-        if (heroImg) {
-          // Hanya ambil produk yang punya gambar
-          const productsWithImg = window.products.filter(p => p.image);
-          
-          if (productsWithImg.length > 0) {
-            // Acak urutan array
-            const shuffledProducts = productsWithImg.sort(() => 0.5 - Math.random());
-            let currentHeroIdx = 0;
-            
-            // Set foto pertama (validasi skema URL)
-            heroImg.src = window.sanitizeUrl(shuffledProducts[0].image, 'images/media__1780324962198.jpg');
-            heroImg.onload = () => {
-              if (heroPh) heroPh.style.display = 'none';
-              heroImg.style.display = 'block';
-              setTimeout(() => { heroImg.style.opacity = 1; }, 50);
-            };
-            
-            // Ganti setiap 3 detik
-            setInterval(() => {
-              currentHeroIdx = (currentHeroIdx + 1) % shuffledProducts.length;
-              
-              // Animasi memudar
-              heroImg.style.opacity = 0;
-              setTimeout(() => {
-                heroImg.src = window.sanitizeUrl(shuffledProducts[currentHeroIdx].image, 'images/media__1780324962198.jpg');
-                heroImg.style.opacity = 1;
-              }, 500); // Tunggu setengah transisi sebelum mengganti gambar
-            }, 3000);
-          }
-        }
-      }
-
-      // Setup Partner Strip
-      const track = document.getElementById('partner-track');
-      let trackHtml = '';
-      for (let i = 0; i < 20; i++) {
-        trackHtml += `
-          <span style="display: flex; gap: 32px;">
-            <div class="partner-badge" style="display: flex; align-items: center; justify-content: center;">
-              <img src="images/logo-pemkab.png" alt="Logo Pemkab Magelang" style="height: 32px; width: auto; max-width: none; object-fit: contain;">
-            </div>
-            <div class="partner-badge" style="display: flex; align-items: center; justify-content: center;">
-              <img src="images/logo-geopark.png" alt="Logo Geopark Dieng" style="height: 32px; width: auto; max-width: none; object-fit: contain;">
-            </div>
-          </span>
-        `;
-      }
-      track.innerHTML = trackHtml;
-
-      // Render Produk Baru (First 4) & Terlaris (Next 4)
-      if (window.products && typeof window.createProductCard === 'function') {
-        const newProductsGrid = document.getElementById('new-products-grid');
-        newProductsGrid.innerHTML = window.products.slice(0, 4).map(window.createProductCard).join('');
-
-        const bestSellerGrid = document.getElementById('bestseller-grid');
-        bestSellerGrid.innerHTML = window.products.slice(4, 8).map(window.createProductCard).join('');
-      }
-
-      // Render Kategori
-      if (window.categories) {
-        const catGrid = document.getElementById('category-grid');
-        catGrid.innerHTML = window.categories.map(cat => `
-          <a href="katalog.html?kategori=${encodeURIComponent(cat.name)}" class="cat-card">
-            ${cat.image
-            ? `<img src="${cat.image}" alt="${cat.name}" style="width:100%; height:100%; object-fit:cover;">`
-            : `<div class="cat-card-ph">
-                   <i data-lucide="image" style="width:28px; height:28px; color:var(--gray-mid);"></i>
-                 </div>`
-          }
-            <div class="cat-label" style="background: linear-gradient(to top, var(--green-dark) 10%, transparent 100%);">
-              <span style="font-size: 16px; font-weight: 800;">${cat.name}</span>
-            </div>
-          </a>
-        `).join('');
-      }
-
-      if (window.lucide) lucide.createIcons();
-    });
-  </script>
+  <script defer src="js/icons.js?v=6"></script>
+  <script defer src="js/products.js?v=6"></script>
+  <script defer src="js/main.js?v=6"></script>
+  <script defer src="js/pages.js?v=6"></script>
 </body>
 
 </html>
-
-
-
-

@@ -156,10 +156,10 @@
           <div style="background: #F8FAFC; border-radius: 8px; padding: 16px; border: 1px solid var(--border-color);">
             <h3 style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;">Ubah Status Pesanan</h3>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="action-buttons-group">
-              <button onclick="updateOrderStatus('paid')" style="padding: 8px 14px; background: #10B981; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">âœ… Setujui (Lunas)</button>
-              <button onclick="updateOrderStatus('processing')" style="padding: 8px 14px; background: #6366F1; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">âš™ï¸ Diproses</button>
-              <button onclick="updateOrderStatus('shipped')" style="padding: 8px 14px; background: #14B8A6; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">ðŸšš Dikirim</button>
-              <button onclick="updateOrderStatus('completed')" style="padding: 8px 14px; background: #059669; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">ðŸ Selesai</button>
+              <button onclick="updateOrderStatus('paid')" style="padding: 8px 14px; background: #10B981; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">Setujui (Lunas)</button>
+              <button onclick="updateOrderStatus('processing')" style="padding: 8px 14px; background: #6366F1; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">Diproses</button>
+              <button onclick="updateOrderStatus('shipped')" style="padding: 8px 14px; background: #14B8A6; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">Dikirim</button>
+              <button onclick="updateOrderStatus('completed')" style="padding: 8px 14px; background: #059669; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">Selesai</button>
               <button onclick="updateOrderStatus('cancelled')" style="padding: 8px 14px; background: #EF4444; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">âŒ Batalkan</button>
             </div>
           </div>
@@ -319,7 +319,7 @@
         ${hasCoords ? `
         <div style="padding: 10px 16px; font-size: 13px;">
           <strong>Lokasi Peta:</strong><br>
-          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.lat)},${encodeURIComponent(order.lng)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:bold;">ðŸ“ Buka di Google Maps</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.lat)},${encodeURIComponent(order.lng)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:bold;">Buka di Google Maps</a>
         </div>` : ''}
       `;
 

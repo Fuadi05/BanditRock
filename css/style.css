@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
-
 *,
 *::before,
 *::after {
@@ -9,13 +7,14 @@
 }
 
 :root {
-  --green-dark: #10B981;
-  --green-primary: #10B981;
-  --green-medium: #83db4d;
+  --green-dark: #047857;
+  --green-primary: #047857;
+  --green-accent: #10B981;
+  --green-medium: #15803d;
   --yellow-primary: #FFBF00;
   --yellow-light: #FFF78D;
 
-  --grad-primary: linear-gradient(135deg, #10B981, #6fc43a);
+  --grad-primary: linear-gradient(135deg, #047857, #15803d);
   --grad-yellow: radial-gradient(circle, #f5c63b, #f3e738);
   --grad-purple: radial-gradient(circle, #a021da, #c15af8);
   --grad-blue: radial-gradient(circle, #5a86f8, #2139da);
@@ -24,11 +23,11 @@
   --off-white: #f3f4f5;
   --gray-light: #f2f2f2;
   --gray-mid: #e5e7e9;
-  --gray-text: #6d7588;
-  --gray-dark: #31353b;
-  --text-primary: #31353b;
-  --text-secondary: #6d7588;
-  --red: #ef144a;
+  --gray-text: #475569;
+  --gray-dark: #1e293b;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --red: #dc2626;
   --star: #FFBF00;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -80,9 +79,40 @@ button {
 input,
 select {
   font-family: inherit;
-  outline: none;
   border: none;
   background: none;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--green-dark);
+  outline-offset: 2px;
+}
+
+/* Visually hidden utility (accessible to screen readers & skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100000;
+  background: var(--green-dark);
+  color: var(--white);
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
 /* TOPBAR */
@@ -103,12 +133,16 @@ select {
 
 .topbar-close {
   position: absolute;
-  right: 16px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-primary);
   font-size: 18px;
-  padding: 0 6px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
 }
 
@@ -182,15 +216,31 @@ select {
   align-items: center;
   background: var(--gray-light);
   border-radius: 999px;
-  padding: 8px 16px;
-  gap: 8px;
-  width: 200px;
+  padding: 4px 14px 4px 6px;
+  gap: 4px;
+  width: 220px;
+  min-height: 44px;
   border: 1.5px solid transparent;
   transition: border var(--transition), background var(--transition);
 }
 
+.search-bar-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  color: var(--gray-text);
+  flex-shrink: 0;
+}
+
 .search-bar:focus-within {
-  border-color: var(--green-accent);
+  border-color: var(--green-dark);
   background: #fff;
 }
 
@@ -198,6 +248,11 @@ select {
   font-size: 13px;
   color: var(--text-primary);
   width: 100%;
+  min-height: 36px;
+}
+
+.search-bar input:focus-visible {
+  outline: none;
 }
 
 .search-bar input::placeholder {
@@ -206,8 +261,10 @@ select {
 
 .cart-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -302,7 +359,7 @@ select {
 
 .btn-outline:hover {
   background: var(--grad-primary);
-  /* soft green */
+  color: #fff;
 }
 
 /* ============ HOME PAGE ============ */
@@ -382,6 +439,7 @@ select {
 .partner-strip {
   background: var(--grad-primary);
   padding: 16px 0;
+  min-height: 86px;
   overflow: hidden;
   position: relative;
   display: flex;
@@ -393,7 +451,20 @@ select {
   display: flex;
   gap: 32px;
   width: max-content;
-  animation: scrollMarquee 60s linear infinite;
+  animation: scrollMarquee 36s linear infinite;
+}
+
+.partner-group {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+
+.partner-badge img {
+  height: 32px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
 }
 
 .partner-track:hover {
@@ -844,14 +915,17 @@ select {
 }
 
 .social-btn {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 50%;
   background: var(--gray-light);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
+  font-weight: 700;
   transition: background var(--transition), color var(--transition);
   color: var(--text-primary);
 }
@@ -1634,8 +1708,15 @@ input[type="range"] {
 
 .mobile-menu-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 8px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   cursor: pointer;
@@ -2102,12 +2183,370 @@ svg {
 }
 
 @media (max-width: 360px) {
-  .search-bar {
-    max-width: 92px;
-  }
-
   .product-grid,
   .product-grid.cols-3 {
     gap: 8px;
   }
+}
+
+/* ============================================================
+   AUDIT HARDENING & CWV / A11Y ENHANCEMENTS (v6)
+   ============================================================ */
+
+/* Mobile full-width search row & 44x44 tap targets */
+@media (max-width: 640px) {
+  .navbar-inner {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 8px;
+    padding: 10px 16px;
+  }
+
+  .navbar-logo {
+    order: 1;
+    margin-right: auto;
+  }
+
+  .navbar-right {
+    display: contents;
+  }
+
+  .cart-btn {
+    order: 2;
+  }
+
+  .hamburger {
+    order: 3;
+  }
+
+  .navbar-search-form {
+    order: 4;
+    flex: 1 0 100%;
+    display: block !important;
+  }
+
+  .search-bar {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 44px;
+    padding: 0 12px 0 4px !important;
+  }
+
+  .search-bar-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .search-bar input {
+    font-size: 16px !important;
+    min-height: 40px;
+  }
+}
+
+/* Hero image smooth transition & CLS guard */
+.hero-image {
+  min-height: 440px;
+}
+
+.hero-img {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 12px 12px 0 0;
+  transition: opacity 0.4s ease-in-out;
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .hero-image {
+    min-height: 300px;
+  }
+  .hero-img {
+    height: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-image {
+    min-height: 240px;
+  }
+  .hero-img {
+    height: 240px;
+  }
+}
+
+/* Stock status badges (WCAG AA compliant) */
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  line-height: 1.3;
+}
+
+.stock-badge--ready {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.stock-badge--preorder {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.stock-badge--habis {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Skeleton & API error fallback UI (prevents CLS & silent failures) */
+.product-grid--loading {
+  min-height: 340px;
+}
+
+.skeleton-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.skeleton-thumb {
+  width: 100%;
+  aspect-ratio: 1/1;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 6px;
+  background: #e2e8f0;
+}
+
+.skeleton-line--sm {
+  width: 45%;
+  height: 11px;
+}
+
+.skeleton-line--md {
+  width: 72%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.api-error-box {
+  grid-column: 1 / -1;
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.api-error-box p {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  margin: 8px 0 18px;
+}
+
+/* Toast hidden state removed from accessibility tree */
+#global-toast[hidden] {
+  display: none !important;
+}
+
+.toast-link-btn {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-dark);
+  text-decoration: none;
+  background: var(--white);
+  padding: 10px 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.toast-link-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.toast-close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: var(--white);
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.toast-close-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Form controls (replaces inline onfocus/onblur/hover handlers for strict CSP) */
+.bm-input,
+.bm-select,
+.bm-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--gray-mid);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--white);
+  transition: border-color .2s;
+  min-height: 44px;
+}
+
+.bm-textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.bm-input:focus,
+.bm-select:focus,
+.bm-textarea:focus {
+  border-color: var(--green-dark);
+}
+
+.bm-dropzone {
+  border: 2px dashed var(--green-dark);
+  border-radius: var(--radius-sm);
+  padding: 32px;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(4, 120, 87, 0.04), rgba(21, 128, 61, 0.06));
+  cursor: pointer;
+  position: relative;
+  transition: background .2s;
+}
+
+.bm-dropzone:hover {
+  background: linear-gradient(135deg, rgba(4, 120, 87, 0.09), rgba(21, 128, 61, 0.12));
+}
+
+.bm-value-card {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.bm-value-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.bm-modal-close {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: var(--gray-light);
+  border: none;
+  cursor: pointer;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.bm-modal-close:hover {
+  background: var(--gray-mid);
+}
+
+.home-track-form {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-mid);
+  background: #fff;
+}
+
+.home-track-form:focus-within {
+  border-color: var(--green-dark);
+}
+
+.home-track-input {
+  border: none;
+  width: 100%;
+  font-size: 16px;
+  color: var(--text-primary);
+  min-height: 44px;
+}
+
+.home-track-input:focus-visible {
+  outline: none;
+}
+
+/* Touch targets on mobile/coarse pointers */
+@media (pointer: coarse) {
+  .qty-btn,
+  .cart-qty-ctrl button,
+  .size-btn,
+  .page-btn,
+  .sidebar-filter-item {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Reduced motion support (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .partner-track,
+  .skeleton-thumb {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
 }

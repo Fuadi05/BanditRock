@@ -16,11 +16,49 @@ const {
   maskName,
   maskStreetAddress
 } = require('../utils/security')
+const {
+  PROOFS_BUCKET,
+  getFreshProducts,
+  getStaleProducts,
+  setCachedProducts
+} = require('../utils/storage')
 
 const router = express.Router()
 
 // Kolom produk yang aman diekspos ke publik (TIDAK menyertakan harga_max / Harga Modal HPP)
 const PUBLIC_PRODUCT_COLUMNS = 'id, nama, kategori, harga_min, tipe_harga, deskripsi, deskripsi_singkat, ukuran, image_url, image_url_2, image_url_3, image_url_4, status_stok, is_active, created_at'
+
+async function loadActiveProductsWithSales() {
+  const [prodRes, salesRes] = await Promise.all([
+    supabase
+      .from('products')
+      .select(PUBLIC_PRODUCT_COLUMNS)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('order_items')
+      .select('product_id, qty, orders!inner(status)')
+      .in('orders.status', ['paid', 'processing', 'shipped', 'completed'])
+  ])
+
+  if (prodRes.error) throw prodRes.error
+
+  const soldMap = {}
+  if (!salesRes.error && Array.isArray(salesRes.data)) {
+    salesRes.data.forEach(row => {
+      if (row && row.product_id) {
+        soldMap[row.product_id] = (soldMap[row.product_id] || 0) + (Number(row.qty) || 0)
+      }
+    })
+  }
+
+  const enriched = (prodRes.data || []).map(p => ({
+    ...p,
+    sold_count: soldMap[p.id] || 0
+  }))
+  setCachedProducts(enriched)
+  return enriched
+}
 
 // Konfigurasi multer: simpan file sementara di memori (buffer)
 // sebelum diverifikasi magic bytes dan di-upload ke Supabase Storage
@@ -60,34 +98,39 @@ router.get('/settings/whatsapp', async (req, res) => {
 
 // ─────────────────────────────────────────────
 // GET /api/produk
-// Menarik katalog produk aktif (opsional: filter kategori)
+// Menarik katalog produk aktif (dengan cache 5 menit + fallback stale & sold_count)
 // Query params: ?kategori=Eksterior
 // ─────────────────────────────────────────────
 router.get('/produk', async (req, res) => {
-  try {
-    const { kategori } = req.query
+  const kategoriFilter = req.query.kategori ? String(req.query.kategori).trim().slice(0, 100) : ''
 
-    let query = supabase
-      .from('products')
-      .select(PUBLIC_PRODUCT_COLUMNS)
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
-
-    if (kategori) {
-      query = query.eq('kategori', String(kategori).trim().slice(0, 100))
-    }
-
-    const { data, error } = await query
-
-    if (error) throw error
-
-    res.json({
+  const respond = (products, cacheState) => {
+    const filtered = kategoriFilter
+      ? products.filter(p => p.kategori === kategoriFilter)
+      : products
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
+    res.setHeader('X-Catalog-Cache', cacheState)
+    return res.json({
       success: true,
-      count: data.length,
-      data
+      count: filtered.length,
+      data: filtered
     })
+  }
+
+  const fresh = getFreshProducts()
+  if (fresh) {
+    return respond(fresh, 'HIT')
+  }
+
+  try {
+    const enriched = await loadActiveProductsWithSales()
+    return respond(enriched, 'MISS')
   } catch (err) {
     console.error('Error GET /api/produk:', err.message)
+    const stale = getStaleProducts()
+    if (stale) {
+      return respond(stale, 'STALE')
+    }
     res.status(500).json({
       success: false,
       message: 'Gagal mengambil data produk.'
@@ -101,9 +144,19 @@ router.get('/produk', async (req, res) => {
 // Menarik detail spesifik satu produk publik
 // ─────────────────────────────────────────────
 router.get('/produk/:id', async (req, res) => {
-  try {
-    const { id } = req.params
+  const { id } = req.params
 
+  const fresh = getFreshProducts()
+  if (fresh) {
+    const hit = fresh.find(p => p.id === id)
+    if (hit) {
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
+      res.setHeader('X-Catalog-Cache', 'HIT')
+      return res.json({ success: true, data: hit })
+    }
+  }
+
+  try {
     const { data, error } = await supabase
       .from('products')
       .select(PUBLIC_PRODUCT_COLUMNS)
@@ -118,9 +171,17 @@ router.get('/produk/:id', async (req, res) => {
       })
     }
 
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
     res.json({ success: true, data })
   } catch (err) {
     console.error('Error GET /api/produk/:id:', err.message)
+    const stale = getStaleProducts()
+    const staleHit = stale && stale.find(p => p.id === id)
+    if (staleHit) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=600')
+      res.setHeader('X-Catalog-Cache', 'STALE')
+      return res.json({ success: true, data: staleHit })
+    }
     res.status(500).json({
       success: false,
       message: 'Gagal mengambil detail produk.'
@@ -533,11 +594,12 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
     const randomHex = crypto.randomBytes(6).toString('hex')
     const fileName = `${cleanOrderId}_${Date.now()}_${randomHex}.${verifiedFile.ext}`
 
-    // --- Upload file bukti ke Supabase Storage bucket "bukti-transfer" ---
+    // --- Upload file bukti ke Supabase Storage bucket privat "bukti-transfer" ---
     const { error: uploadErr } = await supabase.storage
-      .from('bukti-transfer')
+      .from(PROOFS_BUCKET)
       .upload(fileName, file.buffer, {
         contentType: verifiedFile.mime,
+        cacheControl: '3600',
         upsert: false
       })
 
@@ -546,11 +608,8 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
       throw uploadErr
     }
 
-    const { data: urlData } = supabase.storage
-      .from('bukti-transfer')
-      .getPublicUrl(fileName)
-
-    const buktiUrl = urlData.publicUrl
+    // Simpan path relatif di bucket privat (admin akan menerima signed URL sementara)
+    const storedProofPath = fileName
 
     // --- Simpan data pembayaran lengkap ke tabel payments ---
     const { error: payErr } = await supabase
@@ -563,13 +622,13 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
         tanggal_transfer: cleanTanggal,
         nominal: parsedNominal,
         catatan: cleanCatatan,
-        bukti_url: buktiUrl,
+        bukti_url: storedProofPath,
         status_verifikasi: false
       })
 
     if (payErr) {
       console.error('Supabase payments insert error:', payErr.message)
-      await supabase.storage.from('bukti-transfer').remove([fileName])
+      await supabase.storage.from(PROOFS_BUCKET).remove([fileName])
       throw payErr
     }
 
@@ -601,7 +660,7 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
         order_id: cleanOrderId,
         bank_pengirim: cleanBank,
         nominal: parsedNominal,
-        bukti_url: buktiUrl,
+        bukti_terupload: true,
         status: 'waiting_verification'
       }
     })

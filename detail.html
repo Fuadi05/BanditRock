@@ -1,178 +1,194 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Detail Produk - Batu Merapi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <meta name="description" content="Lihat spesifikasi lengkap, pilihan ukuran, ketersediaan stok, dan foto detail kerajinan batu alam asli dari Batu Merapi Magelang.">
+  <link rel="canonical" href="https://batumerapi.biz.id/detail">
+  <meta property="og:type" content="product">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Batu Merapi">
+  <meta property="og:title" content="Detail Produk Kerajinan Batu Alam - Batu Merapi">
+  <meta property="og:description" content="Spesifikasi, pilihan ukuran, dan harga produk kerajinan batu alam asli langsung dari pengrajin Batu Merapi.">
+  <meta property="og:url" content="https://batumerapi.biz.id/detail">
+  <meta property="og:image" content="https://batumerapi.biz.id/images/og-batumerapi.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Detail Produk - Batu Merapi">
+  <meta name="twitter:description" content="Kerajinan batu alam premium dari kaki Gunung Merapi, Magelang.">
+  <meta name="twitter:image" content="https://batumerapi.biz.id/images/og-batumerapi.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://eclrrunfkcklctbengnu.supabase.co" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
-<body>
 
-  <!-- TopBar -->
-  <div class="topbar" id="topbar">
-    Selamat datang di Batu Merapi! Dapatkan kerajinan batu alam berkualitas terbaik untuk hunian Anda.
-    <button class="topbar-close" onclick="document.getElementById('topbar').style.display='none'" aria-label="Tutup"><i data-lucide="x" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></button>
-  </div>
+<body data-page="detail">
+  <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
 
-  <!-- Navbar -->
-  <nav class="navbar" onclick="document.getElementById('nav-katalog-dropdown').style.display='none'">
-    <div class="navbar-inner" onclick="event.stopPropagation()">
-      <a href="index.html" class="navbar-logo">BATU<br />MERAPI</a>
-      
-      <div class="navbar-nav">
-        <a href="index.html">Beranda</a>
-        <div style="position: relative;">
-          <button id="nav-katalog-btn">
-            Katalog
-            <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
-          </button>
-          <div id="nav-katalog-dropdown" style="background: var(--white); display:none; position: absolute; top: 110%; left: 0; border: 1px solid var(--gray-mid); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.1); min-width: 170px; z-index: 100; padding: 6px 0;">
-            <a href="katalog.html" style="display: block; padding: 9px 18px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--gray-light);">Semua Produk</a>
-            <a href="katalog.html?kategori=Alat Dapur" style="display: block; padding: 9px 18px; font-size: 13px;">Alat Dapur</a>
-            <a href="katalog.html?kategori=Interior" style="display: block; padding: 9px 18px; font-size: 13px;">Interior</a>
-            <a href="katalog.html?kategori=Eksterior" style="display: block; padding: 9px 18px; font-size: 13px;">Eksterior</a>
-            <a href="katalog.html?kategori=Ornamen Dinding" style="display: block; padding: 9px 18px; font-size: 13px;">Ornamen Dinding</a>
-            <a href="custom-produk.html" style="display: block; padding: 9px 18px; font-size: 13px;">Custom Produk</a>
-          </div>
-        </div>
-        <a href="cara-pesan.html">Cara Pesan</a>
-        <a href="konfirmasi.html">Konfirmasi Pembayaran</a>
-        <a href="tentang.html">Tentang Kami</a>
-      </div>
-
-      <div class="navbar-right">
-        <form id="navbar-search-form" style="display: contents;">
-          <div class="search-bar">
-            <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center;">
-              <i data-lucide="search" style="width:16px; height:16px; color:var(--gray-text);"></i>
-            </button>
-            <input type="text" id="navbar-search-input" placeholder="Cari Produk">
-          </div>
-        </form>
-        <a href="keranjang.html" class="cart-btn">
-          <i data-lucide="shopping-cart" style="width:20px; height:20px;"></i>
-          <span class="cart-badge" id="navbar-cart-badge" style="display:none;">0</span>
-        </a>
-        <button id="hamburger-btn" class="hamburger">
-          <i data-lucide="menu" style="width:24px; height:24px;"></i>
-        </button>
-      </div>
+  <header>
+    <div class="topbar" id="topbar">
+      Selamat datang di Batu Merapi! Dapatkan kerajinan batu alam berkualitas terbaik untuk hunian Anda.
+      <button type="button" class="topbar-close" aria-label="Tutup pengumuman"><i data-lucide="x" style="width: 18px; height: 18px;"></i></button>
     </div>
-  </nav>
 
-  <!-- Mobile Menu -->
-  <div id="mobile-menu" class="mobile-menu">
-    <button id="mobile-menu-close" class="mobile-menu-close">
+    <nav class="navbar" aria-label="Navigasi utama">
+      <div class="navbar-inner">
+        <a href="/" class="navbar-logo">BATU<br />MERAPI</a>
+
+        <div class="navbar-nav">
+          <a href="/">Beranda</a>
+          <div style="position: relative;">
+            <button type="button" id="nav-katalog-btn" aria-expanded="false" aria-haspopup="true">
+              Katalog
+              <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
+            </button>
+            <div id="nav-katalog-dropdown" style="background: var(--white); display:none; position: absolute; top: 110%; left: 0; border: 1px solid var(--gray-mid); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.1); min-width: 170px; z-index: 100; padding: 6px 0;">
+              <a href="/katalog" style="display: block; padding: 9px 18px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--gray-light);">Semua Produk</a>
+              <a href="/katalog?kategori=Alat%20Dapur" style="display: block; padding: 9px 18px; font-size: 13px;">Alat Dapur</a>
+              <a href="/katalog?kategori=Interior" style="display: block; padding: 9px 18px; font-size: 13px;">Interior</a>
+              <a href="/katalog?kategori=Eksterior" style="display: block; padding: 9px 18px; font-size: 13px;">Eksterior</a>
+              <a href="/katalog?kategori=Ornamen%20Dinding" style="display: block; padding: 9px 18px; font-size: 13px;">Ornamen Dinding</a>
+              <a href="/custom-produk" style="display: block; padding: 9px 18px; font-size: 13px;">Custom Produk</a>
+            </div>
+          </div>
+          <a href="/cara-pesan">Cara Pesan</a>
+          <a href="/konfirmasi">Konfirmasi Pembayaran</a>
+          <a href="/tentang">Tentang Kami</a>
+        </div>
+
+        <div class="navbar-right">
+          <form id="navbar-search-form" class="navbar-search-form" role="search" style="display: contents;">
+            <div class="search-bar">
+              <button type="submit" class="search-bar-btn" aria-label="Cari produk">
+                <i data-lucide="search" style="width:18px; height:18px;"></i>
+              </button>
+              <label for="navbar-search-input" class="visually-hidden">Cari produk batu alam</label>
+              <input type="search" id="navbar-search-input" name="q" placeholder="Cari Produk">
+            </div>
+          </form>
+          <a href="/keranjang" class="cart-btn" aria-label="Keranjang belanja">
+            <i data-lucide="shopping-cart" style="width:20px; height:20px;"></i>
+            <span class="cart-badge" id="navbar-cart-badge" style="display:none;">0</span>
+          </a>
+          <button type="button" id="hamburger-btn" class="hamburger" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu">
+            <i data-lucide="menu" style="width:24px; height:24px;"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu navigasi" inert>
+    <button type="button" id="mobile-menu-close" class="mobile-menu-close" aria-label="Tutup menu navigasi">
       <i data-lucide="x" style="width:24px; height:24px;"></i>
     </button>
-    <a href="index.html">Beranda</a>
+    <a href="/">Beranda</a>
     <div class="mobile-dropdown">
-      <button class="mobile-dropdown-btn" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border: none; border-bottom: 1px solid var(--gray-mid); background: none; font-size: inherit; font-family: inherit; font-weight: 500; color: var(--text-primary); cursor: pointer; text-align: left;">
+      <button type="button" class="mobile-dropdown-btn" aria-expanded="false" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border: none; border-bottom: 1px solid var(--gray-mid); background: none; font-size: inherit; font-family: inherit; font-weight: 500; color: var(--text-primary); cursor: pointer; text-align: left;">
         Katalog <i data-lucide="chevron-down" style="width:16px; height:16px;"></i>
       </button>
       <div class="mobile-dropdown-content" style="display: none; flex-direction: column; padding-left: 16px; margin-top: 8px;">
-        <a href="katalog.html">Semua Produk</a>
-        <a href="katalog.html?kategori=Alat Dapur">Alat Dapur</a>
-        <a href="katalog.html?kategori=Interior">Interior</a>
-        <a href="katalog.html?kategori=Eksterior">Eksterior</a>
-        <a href="katalog.html?kategori=Ornamen Dinding">Ornamen Dinding</a>
-        <a href="custom-produk.html">Custom Produk</a>
+        <a href="/katalog">Semua Produk</a>
+        <a href="/katalog?kategori=Alat%20Dapur">Alat Dapur</a>
+        <a href="/katalog?kategori=Interior">Interior</a>
+        <a href="/katalog?kategori=Eksterior">Eksterior</a>
+        <a href="/katalog?kategori=Ornamen%20Dinding">Ornamen Dinding</a>
+        <a href="/custom-produk">Custom Produk</a>
       </div>
     </div>
-    <a href="cara-pesan.html">Cara Pesan</a>
-    <a href="konfirmasi.html">Konfirmasi Pembayaran</a>
-    <a href="tentang.html">Tentang Kami</a>
+    <a href="/cara-pesan">Cara Pesan</a>
+    <a href="/konfirmasi">Konfirmasi Pembayaran</a>
+    <a href="/tentang">Tentang Kami</a>
   </div>
 
-  <!-- Global Toast will be injected here by main.js -->
+  <main id="main-content">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Beranda</a>
+      <span class="breadcrumb-sep" aria-hidden="true"><i data-lucide="chevron-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
+      <a href="/katalog">Katalog</a>
+      <span class="breadcrumb-sep" aria-hidden="true"><i data-lucide="chevron-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
+      <a href="/katalog" id="bc-cat">Kategori</a>
+      <span class="breadcrumb-sep" aria-hidden="true"><i data-lucide="chevron-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
+      <span class="breadcrumb-cur" id="bc-name" aria-current="page">Nama Produk</span>
+    </nav>
 
-
-  <!-- Breadcrumb -->
-  <div class="breadcrumb">
-    <a href="index.html">Beranda</a>
-    <span class="breadcrumb-sep"><i data-lucide="chevron-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
-    <a href="katalog.html">Katalog</a>
-    <span class="breadcrumb-sep"><i data-lucide="chevron-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
-    <a href="#" id="bc-cat">Kategori</a>
-    <span class="breadcrumb-sep"><i data-lucide="chevron-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
-    <span class="breadcrumb-cur" id="bc-name">Nama Produk</span>
-  </div>
-
-  <div class="container" id="product-container" style="display:none;">
-    <div class="detail-layout">
-      <!-- Gallery -->
-      <div class="gallery-wrap">
-        <div class="gallery-thumbs" id="gallery-thumbs"></div>
-        <div class="gallery-main" id="gallery-main"></div>
-      </div>
-
-      <!-- Info -->
-      <div>
-        <h1 class="detail-name" id="prod-name" style="font-family: 'Poppins', sans-serif; font-weight: 900; color: var(--text-primary);"></h1>
-        <div class="detail-price" style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-          <span id="prod-price" style="color: var(--green-primary); font-weight: 900; font-size: 24px;"></span>
+    <div class="container" id="product-container" style="display:none;">
+      <div class="detail-layout">
+        <!-- Gallery -->
+        <div class="gallery-wrap">
+          <div class="gallery-thumbs" id="gallery-thumbs"></div>
+          <div class="gallery-main" id="gallery-main"></div>
         </div>
-        
-        <!-- Deskripsi Singkat -->
-        <p class="detail-desc" id="prod-desc-short" style="color: var(--gray-dark); line-height: 1.7; font-size: 14px; margin-bottom: 20px;"></p>
 
-        <!-- Size Selector -->
-        <div class="detail-label" style="font-weight: 700; font-size: 13px; color: var(--text-primary); margin-bottom: 8px;">Pilih Ukuran</div>
-        <div class="size-options" id="size-options" style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;"></div>
-        
-
-
-        <!-- Qty & ATC -->
-        <div class="qty-atc" style="display: flex; gap: 16px; align-items: center;">
-          <div class="qty-ctrl" style="display: flex; align-items: center; border: 1.5px solid var(--gray-mid); border-radius: 8px; overflow: hidden;">
-            <button class="qty-btn" onclick="changeQty(-1)" style="width: 40px; height: 42px; font-size: 18px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i data-lucide="minus" style="width: 1em; height: 1em;"></i></button>
-            <span class="qty-val" id="qty-val" style="width: 44px; text-align: center; font-weight: 700; font-size: 14px;">1</span>
-            <button class="qty-btn" onclick="changeQty(1)" style="width: 40px; height: 42px; font-size: 18px; border: none; cursor: pointer;">+</button>
+        <!-- Info -->
+        <div>
+          <div style="margin-bottom: 10px;">
+            <span id="prod-stock-badge" class="stock-badge stock-badge--ready">Ready Stock</span>
           </div>
-          <button class="btn-atc" onclick="handleAddToCart()" style="flex: 1; background: var(--grad-primary); color: var(--white); padding: 12px; border-radius: 8px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; transition: background 0.2s; text-align: center;" onmouseenter="this.style.background='var(--green-primary)'" onmouseleave="this.style.background='var(--green-primary)'">
-            Masukkan Keranjang
-          </button>
+          <h1 class="detail-name" id="prod-name" style="font-family: 'Poppins', sans-serif; font-weight: 800; color: var(--text-primary);">Detail Produk</h1>
+          <div class="detail-price" style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <span id="prod-price" style="color: var(--green-dark); font-weight: 800; font-size: 24px;"></span>
+          </div>
+
+          <p class="detail-desc" id="prod-desc-short" style="color: var(--gray-dark); line-height: 1.7; font-size: 14px; margin-bottom: 20px;"></p>
+
+          <div class="detail-label" style="font-weight: 700; font-size: 13px; color: var(--text-primary); margin-bottom: 8px;">Pilih Ukuran</div>
+          <div class="size-options" id="size-options" style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;"></div>
+
+          <div class="qty-atc" style="display: flex; gap: 16px; align-items: center;">
+            <div class="qty-ctrl" style="display: flex; align-items: center; border: 1.5px solid var(--gray-mid); border-radius: 8px; overflow: hidden;">
+              <button type="button" id="btn-qty-minus" class="qty-btn" aria-label="Kurangi jumlah" style="width: 44px; height: 44px; font-size: 18px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i data-lucide="minus" style="width: 1em; height: 1em;"></i></button>
+              <span class="qty-val" id="qty-val" aria-live="polite" style="width: 44px; text-align: center; font-weight: 700; font-size: 14px;">1</span>
+              <button type="button" id="btn-qty-plus" class="qty-btn" aria-label="Tambah jumlah" style="width: 44px; height: 44px; font-size: 18px; border: none; cursor: pointer;">+</button>
+            </div>
+            <button type="button" id="btn-add-to-cart" class="btn-atc" style="flex: 1; background: var(--grad-primary); color: var(--white); padding: 12px; min-height: 44px; border-radius: 8px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; text-align: center;">
+              Masukkan Keranjang
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 48px; border-top: 1px solid var(--gray-mid); padding-top: 36px;">
+        <div class="desc-block" style="margin-bottom: 32px;">
+          <h2 style="font-size: 16px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; font-family: 'Poppins', sans-serif;">DESKRIPSI LENGKAP</h2>
+          <div id="desc-wrapper" style="position: relative; max-height: 160px; overflow: hidden; transition: max-height 0.4s ease;">
+            <p id="prod-desc-full" style="font-size: 14px; color: var(--text-secondary); line-height: 1.8; margin: 0;"></p>
+            <div id="desc-gradient" style="position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1)); pointer-events: none;"></div>
+          </div>
+          <button type="button" id="read-more-btn" aria-expanded="false" style="background: none; border: none; color: var(--green-dark); font-weight: 700; font-size: 14px; cursor: pointer; padding: 8px 0; min-height: 44px; margin-top: 8px; display: none;">Baca Selengkapnya</button>
         </div>
       </div>
     </div>
 
-    <!-- DETAIL INFO & DESKRIPSI -->
-    <div style="margin-top: 48px; border-top: 1px solid var(--gray-mid); padding-top: 36px;">
-      <div class="desc-block" style="margin-bottom: 32px;">
-        <h3 style="font-size: 16px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; font-family: 'Poppins', sans-serif;">DESKRIPSI LENGKAP</h3>
-        <div id="desc-wrapper" style="position: relative; max-height: 160px; overflow: hidden; transition: max-height 0.4s ease;">
-          <p id="prod-desc-full" style="font-size: 14px; color: var(--text-secondary); line-height: 1.8; margin: 0;"></p>
-          <div id="desc-gradient" style="position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1)); pointer-events: none;"></div>
-        </div>
-        <button id="read-more-btn" style="background: none; border: none; color: var(--green-primary); font-weight: 700; font-size: 14px; cursor: pointer; padding: 0; margin-top: 8px; display: none;">Baca Selengkapnya</button>
+    <div class="container" id="error-container" style="display:none; text-align:center; padding: 60px 16px;">
+      <h2>Produk tidak ditemukan</h2>
+      <p style="color: var(--text-secondary); margin-top: 8px;">Produk yang Anda cari tidak tersedia atau telah dihapus dari katalog.</p>
+      <a href="/katalog" class="btn-primary" style="display:inline-flex; margin-top:16px; min-height: 44px;">Kembali ke Katalog</a>
+    </div>
+
+    <section class="maybe-section" style="border-top: 1px solid var(--gray-mid); margin-top: 48px; display:none;" id="related-section">
+      <div class="container">
+        <h2 class="maybe-title" style="font-size: 22px; font-weight: 800; color: var(--text-primary); text-align: center; margin-bottom: 32px;">
+          MUNGKIN KAMU SUKA
+        </h2>
+        <div class="product-grid" id="related-grid"></div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="container" id="error-container" style="display:none; text-align:center; padding: 60px 0;">
-    <h2>Produk tidak ditemukan</h2>
-    <a href="katalog.html" class="btn-primary" style="display:inline-block; margin-top:16px;">Kembali ke Katalog</a>
-  </div>
-
-  <!-- MUNGKIN KAMU SUKA -->
-  <section class="maybe-section" style="border-top: 1px solid var(--gray-mid); margin-top: 48px; display:none;" id="related-section">
-    <div class="container">
-      <h2 class="maybe-title" style="font-size: 22px; font-weight: 800; color: var(--text-primary); text-align: center; margin-bottom: 32px;">
-        MUNGKIN KAMU SUKA
-      </h2>
-      <div class="product-grid" id="related-grid"></div>
-    </div>
-  </section>
-
-  <section class="cta-section">
-    <div class="cta-inner" style="display: flex; justify-content: center; align-items: center; text-align: center;">
-      <h2 class="cta-title" style="margin: 0; font-size: 30px; letter-spacing: -1px; text-transform: none;">
-        Pesan Produk Favoritmu Sekarang
-      </h2>
-    </div>
-  </section>
+    <section class="cta-section">
+      <div class="cta-inner" style="display: flex; justify-content: center; align-items: center; text-align: center;">
+        <h2 class="cta-title" style="margin: 0; font-size: 30px; letter-spacing: -1px; text-transform: none;">
+          Pesan Produk Favoritmu Sekarang
+        </h2>
+      </div>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="footer-inner">
@@ -181,187 +197,25 @@
         <p class="footer-desc">
           Pusat kerajinan batu alam premium dan ornamen tradisional berkualitas tinggi langsung dari kaki Gunung Merapi, Magelang.
         </p>
+        <div class="footer-socials" style="justify-content: center; margin-bottom: 16px;">
+          <a href="https://www.instagram.com/batu_merapi/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram Batu Merapi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+          <a href="https://www.facebook.com/syarif.art.stone/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Facebook Batu Merapi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+        </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span class="footer-copy">Batu Merapi Â© 2015â€“2026, All Rights Reserved</span>
-      
+      <span class="footer-copy">Batu Merapi &copy; 2015&ndash;2026, All Rights Reserved</span>
     </div>
   </footer>
 
-  <script src="js/products.js?v=5"></script>
-  <script src="js/main.js?v=5"></script>
-  <script>
-    let currentProduct = null;
-    let activeSize = 'Besar';
-    let qty = 1;
-    let sizes = ['Kecil', 'Sedang', 'Besar', 'Ekstra Besar'];
-    let galleryImages = [];
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      if (typeof window.fetchProducts === 'function') {
-        await window.fetchProducts();
-      }
-      const urlParams = new URLSearchParams(window.location.search);
-      const id = urlParams.get('id');
-      
-      if (id) {
-        currentProduct = (window.products || []).find(p => p.id === id);
-      } else if (window.products && window.products.length > 0) {
-        currentProduct = window.products[0];
-      }
-
-      if (currentProduct) {
-        document.getElementById('product-container').style.display = 'block';
-        document.getElementById('related-section').style.display = 'block';
-        renderProduct();
-      } else {
-        document.getElementById('error-container').style.display = 'block';
-      }
-      
-      if (window.lucide) lucide.createIcons();
-    });
-
-    function renderProduct() {
-      // Breadcrumb
-      const bcCat = document.getElementById('bc-cat');
-      bcCat.href = `katalog.html?kategori=${encodeURIComponent(currentProduct.category)}`;
-      bcCat.textContent = currentProduct.category;
-      document.getElementById('bc-name').textContent = currentProduct.name;
-
-      // Title, Price, Desc
-      document.getElementById('prod-name').textContent = currentProduct.name;
-      document.getElementById('prod-price').textContent = currentProduct.price;
-      
-      const shortDesc = document.getElementById('prod-desc-short') || document.getElementById('prod-desc');
-      if (shortDesc) shortDesc.textContent = currentProduct.desc_short || (currentProduct.desc ? currentProduct.desc.substring(0, 100) + '...' : '');
-      
-      const formattedDesc = escapeHtml(currentProduct.desc || '').replace(/\n/g, '<br>');
-
-      const fullDescText = document.getElementById('prod-desc-full-text');
-      if (fullDescText) fullDescText.innerHTML = formattedDesc;
-      
-      const oldFullDesc = document.getElementById('prod-desc-full');
-      if (oldFullDesc) oldFullDesc.innerHTML = formattedDesc;
-
-      const descWrapper = document.getElementById('desc-wrapper');
-      const readMoreBtn = document.getElementById('read-more-btn');
-      const descGradient = document.getElementById('desc-gradient');
-      
-      if (descWrapper && oldFullDesc && readMoreBtn) {
-         setTimeout(() => {
-           if (oldFullDesc.scrollHeight > 160) {
-             readMoreBtn.style.display = 'inline-block';
-             descGradient.style.display = 'block';
-             
-             readMoreBtn.onclick = () => {
-               if (descWrapper.style.maxHeight === '160px' || descWrapper.style.maxHeight === '') {
-                 descWrapper.style.maxHeight = (oldFullDesc.scrollHeight + 50) + 'px';
-                 descGradient.style.display = 'none';
-                 readMoreBtn.textContent = 'Sembunyikan';
-               } else {
-                 descWrapper.style.maxHeight = '160px';
-                 descGradient.style.display = 'block';
-                 readMoreBtn.textContent = 'Baca Selengkapnya';
-               }
-             };
-           } else {
-             readMoreBtn.style.display = 'none';
-             descGradient.style.display = 'none';
-             descWrapper.style.maxHeight = 'none';
-           }
-         }, 50);
-      }
-
-      // Sizes dynamically populated
-      if (currentProduct.ukuran) {
-        sizes = currentProduct.ukuran.split(',').map(s => s.trim()).filter(Boolean);
-        if (sizes.length === 0) sizes = ['Satu Ukuran'];
-      } else {
-        sizes = ['Satu Ukuran'];
-      }
-      activeSize = sizes[0];
-      renderSizes();
-
-      // Gallery (sanitasi URL & hindari interpolasi string URL ke inline onclick)
-      galleryImages = [currentProduct.image, currentProduct.image2, currentProduct.image3, currentProduct.image4]
-        .map(u => window.sanitizeUrl(u, ''))
-        .filter(Boolean);
-      if (galleryImages.length === 0) galleryImages.push('images/media__1780324962198.jpg');
-      
-      let thumbHtml = '';
-      galleryImages.forEach((imgUrl, i) => {
-        const safeUrl = escapeHtml(imgUrl);
-        thumbHtml += `
-          <div class="gallery-thumb ${i===0 ? 'active' : ''}" onclick="changeThumb(this, ${i})" style="border: 2px solid ${i===0 ? 'var(--green-primary)' : 'transparent'}; cursor: pointer;">
-            <img src="${safeUrl}" alt="Thumb ${i+1}" onerror="this.style.display='none'" style="width:100%; height:100%; object-fit:cover;">
-          </div>
-        `;
-      });
-      document.getElementById('gallery-thumbs').innerHTML = thumbHtml;
-      
-      document.getElementById('gallery-main').innerHTML = `
-        <img id="main-img-display" src="${escapeHtml(galleryImages[0])}" alt="${escapeHtml(currentProduct.name)}" style="width:100%; height:100%; object-fit:cover; border-radius:12px;" onerror="this.style.display='none'">
-      `;
-
-      // Related
-      const related = window.products.filter(p => p.category === currentProduct.category && p.id !== currentProduct.id).slice(0, 4);
-      if (related.length > 0 && typeof window.createProductCard === 'function') {
-        document.getElementById('related-grid').innerHTML = related.map(window.createProductCard).join('');
-      } else {
-        document.getElementById('related-section').style.display = 'none';
-      }
-    }
-
-    function changeThumb(el, imgIndex) {
-      document.querySelectorAll('.gallery-thumb').forEach(t => {
-        t.classList.remove('active');
-        t.style.borderColor = 'transparent';
-      });
-      el.classList.add('active');
-      el.style.borderColor = 'var(--green-primary)';
-      const imgUrl = galleryImages[Number(imgIndex)];
-      if (imgUrl) document.getElementById('main-img-display').src = imgUrl;
-    }
-
-    function renderSizes() {
-      const container = document.getElementById('size-options');
-      container.innerHTML = sizes.map((s, idx) => `
-        <button type="button" onclick="setActiveSizeByIndex(${idx})" class="size-btn ${activeSize === s ? 'active' : ''}" style="padding: 8px 16px; border-radius: 6px; border: 1.5px solid ${activeSize === s ? 'var(--green-primary)' : 'var(--gray-mid)'}; font-size: 13px; font-weight: 600; cursor: pointer; background: ${activeSize === s ? 'var(--grad-primary)' : 'var(--white)'}; color: ${activeSize === s ? 'var(--white)' : 'var(--text-secondary)'}; transition: all 0.2s;">
-          ${escapeHtml(s)}
-        </button>
-      `).join('');
-    }
-
-    window.setActiveSizeByIndex = function(idx) {
-      if (sizes[idx] !== undefined) {
-        activeSize = sizes[idx];
-        renderSizes();
-      }
-    }
-
-    window.changeQty = function(delta) {
-      qty = Math.max(1, qty + delta);
-      document.getElementById('qty-val').textContent = qty;
-    }
-
-    window.handleAddToCart = function() {
-      addToCart(currentProduct, activeSize, qty);
-      
-      // Call global toast
-      if (window.showGlobalToast) {
-        window.showGlobalToast(
-          'BERHASIL DITAMBAHKAN!', 
-          `${currentProduct.name} (${activeSize}) telah dimasukkan ke keranjang.`, 
-          'success', 
-          true
-        );
-      }
-    };
-  </script>
+  <script defer src="js/icons.js?v=6"></script>
+  <script defer src="js/products.js?v=6"></script>
+  <script defer src="js/main.js?v=6"></script>
+  <script defer src="js/pages.js?v=6"></script>
 </body>
 
-
-
-
-
+</html>

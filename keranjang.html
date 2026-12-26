@@ -4,593 +4,319 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Keranjang - Batu Merapi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <script src="https://unpkg.com/lucide@1.81.0/dist/umd/lucide.min.js" integrity="sha384-I2eWHxO0tZqgUh5VERQyal+mmk2fGHjoqeYV3JjQb2aoe800N7hrumBW5rUGaN+b" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <title>Keranjang Belanja - Batu Merapi</title>
+  <meta name="description" content="Periksa ringkasan keranjang belanja kerajinan batu alam Batu Merapi Anda, lengkapi alamat pengiriman, dan lanjutkan checkout via WhatsApp.">
+  <link rel="canonical" href="https://batumerapi.biz.id/keranjang">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Batu Merapi">
+  <meta property="og:title" content="Keranjang Belanja - Batu Merapi">
+  <meta property="og:description" content="Kelola keranjang belanja dan selesaikan pemesanan produk kerajinan batu alam Batu Merapi.">
+  <meta property="og:url" content="https://batumerapi.biz.id/keranjang">
+  <meta property="og:image" content="https://batumerapi.biz.id/images/og-batumerapi.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Keranjang Belanja - Batu Merapi">
+  <meta name="twitter:description" content="Kelola keranjang belanja kerajinan batu alam Batu Merapi.">
+  <meta name="twitter:image" content="https://batumerapi.biz.id/images/og-batumerapi.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://eclrrunfkcklctbengnu.supabase.co" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 
-<body>
+<body data-page="keranjang">
+  <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
 
-  <!-- TopBar -->
-  <div class="topbar" id="topbar">
-    Selamat datang di Batu Merapi! Dapatkan kerajinan batu alam berkualitas terbaik untuk hunian Anda.
-    <button class="topbar-close" onclick="document.getElementById('topbar').style.display='none'" aria-label="Tutup"><i
-        data-lucide="x" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></button>
-  </div>
-
-  <!-- Navbar -->
-  <nav class="navbar" onclick="document.getElementById('nav-katalog-dropdown').style.display='none'">
-    <div class="navbar-inner" onclick="event.stopPropagation()">
-      <a href="index.html" class="navbar-logo">BATU<br />MERAPI</a>
-
-      <div class="navbar-nav">
-        <a href="index.html">Beranda</a>
-        <div style="position: relative;">
-          <button id="nav-katalog-btn">
-            Katalog
-            <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
-          </button>
-          <div id="nav-katalog-dropdown" style="background: var(--white); display:none; position: absolute; top: 110%; left: 0; border: 1px solid var(--gray-mid); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.1); min-width: 170px; z-index: 100; padding: 6px 0;">
-            <a href="katalog.html"
-              style="display: block; padding: 9px 18px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--gray-light);">Semua
-              Produk</a>
-            <a href="katalog.html?kategori=Alat Dapur" style="display: block; padding: 9px 18px; font-size: 13px;">Alat
-              Dapur</a>
-            <a href="katalog.html?kategori=Interior"
-              style="display: block; padding: 9px 18px; font-size: 13px;">Interior</a>
-            <a href="katalog.html?kategori=Eksterior"
-              style="display: block; padding: 9px 18px; font-size: 13px;">Eksterior</a>
-            <a href="katalog.html?kategori=Ornamen Dinding"
-              style="display: block; padding: 9px 18px; font-size: 13px;">Ornamen Dinding</a>
-            <a href="custom-produk.html" style="display: block; padding: 9px 18px; font-size: 13px;">Custom Produk</a>
-          </div>
-        </div>
-        <a href="cara-pesan.html">Cara Pesan</a>
-        <a href="konfirmasi.html">Konfirmasi Pembayaran</a>
-        <a href="tentang.html">Tentang Kami</a>
-      </div>
-
-      <div class="navbar-right">
-        <form id="navbar-search-form" style="display: contents;">
-          <div class="search-bar">
-            <button type="submit"
-              style="background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center;">
-              <i data-lucide="search" style="width:16px; height:16px; color:var(--gray-text);"></i>
-            </button>
-            <input type="text" id="navbar-search-input" placeholder="Cari Produk">
-          </div>
-        </form>
-        <a href="keranjang.html" class="cart-btn active">
-          <i data-lucide="shopping-cart" style="width:20px; height:20px;"></i>
-          <span class="cart-badge" id="navbar-cart-badge" style="display:none;">0</span>
-        </a>
-        <button id="hamburger-btn" class="hamburger">
-          <i data-lucide="menu" style="width:24px; height:24px;"></i>
-        </button>
-      </div>
+  <header>
+    <div class="topbar" id="topbar">
+      Selamat datang di Batu Merapi! Dapatkan kerajinan batu alam berkualitas terbaik untuk hunian Anda.
+      <button type="button" class="topbar-close" aria-label="Tutup pengumuman"><i data-lucide="x" style="width: 18px; height: 18px;"></i></button>
     </div>
-  </nav>
 
-  <!-- Mobile Menu -->
-  <div id="mobile-menu" class="mobile-menu">
-    <button id="mobile-menu-close" class="mobile-menu-close">
+    <nav class="navbar" aria-label="Navigasi utama">
+      <div class="navbar-inner">
+        <a href="/" class="navbar-logo">BATU<br />MERAPI</a>
+
+        <div class="navbar-nav">
+          <a href="/">Beranda</a>
+          <div style="position: relative;">
+            <button type="button" id="nav-katalog-btn" aria-expanded="false" aria-haspopup="true">
+              Katalog
+              <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
+            </button>
+            <div id="nav-katalog-dropdown" style="background: var(--white); display:none; position: absolute; top: 110%; left: 0; border: 1px solid var(--gray-mid); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.1); min-width: 170px; z-index: 100; padding: 6px 0;">
+              <a href="/katalog" style="display: block; padding: 9px 18px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--gray-light);">Semua Produk</a>
+              <a href="/katalog?kategori=Alat%20Dapur" style="display: block; padding: 9px 18px; font-size: 13px;">Alat Dapur</a>
+              <a href="/katalog?kategori=Interior" style="display: block; padding: 9px 18px; font-size: 13px;">Interior</a>
+              <a href="/katalog?kategori=Eksterior" style="display: block; padding: 9px 18px; font-size: 13px;">Eksterior</a>
+              <a href="/katalog?kategori=Ornamen%20Dinding" style="display: block; padding: 9px 18px; font-size: 13px;">Ornamen Dinding</a>
+              <a href="/custom-produk" style="display: block; padding: 9px 18px; font-size: 13px;">Custom Produk</a>
+            </div>
+          </div>
+          <a href="/cara-pesan">Cara Pesan</a>
+          <a href="/konfirmasi">Konfirmasi Pembayaran</a>
+          <a href="/tentang">Tentang Kami</a>
+        </div>
+
+        <div class="navbar-right">
+          <form id="navbar-search-form" class="navbar-search-form" role="search" style="display: contents;">
+            <div class="search-bar">
+              <button type="submit" class="search-bar-btn" aria-label="Cari produk">
+                <i data-lucide="search" style="width:18px; height:18px;"></i>
+              </button>
+              <label for="navbar-search-input" class="visually-hidden">Cari produk batu alam</label>
+              <input type="search" id="navbar-search-input" name="q" placeholder="Cari Produk">
+            </div>
+          </form>
+          <a href="/keranjang" class="cart-btn active" aria-label="Keranjang belanja" aria-current="page">
+            <i data-lucide="shopping-cart" style="width:20px; height:20px;"></i>
+            <span class="cart-badge" id="navbar-cart-badge" style="display:none;">0</span>
+          </a>
+          <button type="button" id="hamburger-btn" class="hamburger" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu">
+            <i data-lucide="menu" style="width:24px; height:24px;"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu navigasi" inert>
+    <button type="button" id="mobile-menu-close" class="mobile-menu-close" aria-label="Tutup menu navigasi">
       <i data-lucide="x" style="width:24px; height:24px;"></i>
     </button>
-    <a href="index.html">Beranda</a>
+    <a href="/">Beranda</a>
     <div class="mobile-dropdown">
-      <button class="mobile-dropdown-btn" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border: none; border-bottom: 1px solid var(--gray-mid); background: none; font-size: inherit; font-family: inherit; font-weight: 500; color: var(--text-primary); cursor: pointer; text-align: left;">
+      <button type="button" class="mobile-dropdown-btn" aria-expanded="false" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border: none; border-bottom: 1px solid var(--gray-mid); background: none; font-size: inherit; font-family: inherit; font-weight: 500; color: var(--text-primary); cursor: pointer; text-align: left;">
         Katalog <i data-lucide="chevron-down" style="width:16px; height:16px;"></i>
       </button>
       <div class="mobile-dropdown-content" style="display: none; flex-direction: column; padding-left: 16px; margin-top: 8px;">
-        <a href="katalog.html">Semua Produk</a>
-        <a href="katalog.html?kategori=Alat Dapur">Alat Dapur</a>
-        <a href="katalog.html?kategori=Interior">Interior</a>
-        <a href="katalog.html?kategori=Eksterior">Eksterior</a>
-        <a href="katalog.html?kategori=Ornamen Dinding">Ornamen Dinding</a>
-        <a href="custom-produk.html">Custom Produk</a>
+        <a href="/katalog">Semua Produk</a>
+        <a href="/katalog?kategori=Alat%20Dapur">Alat Dapur</a>
+        <a href="/katalog?kategori=Interior">Interior</a>
+        <a href="/katalog?kategori=Eksterior">Eksterior</a>
+        <a href="/katalog?kategori=Ornamen%20Dinding">Ornamen Dinding</a>
+        <a href="/custom-produk">Custom Produk</a>
       </div>
     </div>
-    <a href="cara-pesan.html">Cara Pesan</a>
-    <a href="konfirmasi.html">Konfirmasi Pembayaran</a>
-    <a href="tentang.html">Tentang Kami</a>
+    <a href="/cara-pesan">Cara Pesan</a>
+    <a href="/konfirmasi">Konfirmasi Pembayaran</a>
+    <a href="/tentang">Tentang Kami</a>
   </div>
 
-  <!-- Breadcrumb -->
-  <div class="breadcrumb">
-    <a href="index.html">Beranda</a>
-    <span class="breadcrumb-sep"><i data-lucide="chevron-right"
-        style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
-    <span class="breadcrumb-cur">Keranjang</span>
-  </div>
+  <main id="main-content">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Beranda</a>
+      <span class="breadcrumb-sep" aria-hidden="true"><i data-lucide="chevron-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></span>
+      <span class="breadcrumb-cur" aria-current="page">Keranjang</span>
+    </nav>
 
-  <div class="container">
-    <h1 class="cart-page-title" style="font-family: 'Poppins', sans-serif; font-weight: 900;">Keranjang</h1>
+    <div class="container">
+      <h1 class="cart-page-title" style="font-family: 'Poppins', sans-serif; font-weight: 800;">Keranjang</h1>
 
-    <div class="cart-layout">
-      <!-- CART ITEMS -->
-      <div>
-        <div class="cart-card" style="border: 1px solid var(--gray-mid); border-radius: 12px;">
-          <div id="cart-items-container"></div>
-        </div>
-
-        <div id="cart-actions-bottom"
-          style="display:none; margin-top: 16px; justify-content: space-between; align-items: center;">
-          <a href="katalog.html"
-            style="font-size: 13px; color: var(--green-primary); font-weight: 600; display: flex; align-items: center; gap: 6px;">
-            <i data-lucide="arrow-left"
-              style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i> Lanjut Belanja
-          </a>
-          <span id="cart-total-items" style="font-size: 13px; color: var(--gray-text);"></span>
-        </div>
-      </div>
-
-      <!-- ORDER SUMMARY -->
-      <div>
-        <div class="order-card" style="border: 1px solid var(--gray-mid); border-radius: 12px; padding: 24px;">
-          <div class="order-title"
-            style="font-weight: 800; font-size: 18px; border-bottom: 1px solid var(--gray-mid); padding-bottom: 12px; margin-bottom: 16px;">
-            Ringkasan Order
+      <div class="cart-layout">
+        <!-- CART ITEMS -->
+        <div>
+          <div class="cart-card" style="border: 1px solid var(--gray-mid); border-radius: 12px;">
+            <div id="cart-items-container"></div>
           </div>
-          <div id="order-summary-container"></div>
+
+          <div id="cart-actions-bottom" style="display:none; margin-top: 16px; justify-content: space-between; align-items: center;">
+            <a href="/katalog" style="font-size: 13px; color: var(--green-dark); font-weight: 600; display: flex; align-items: center; gap: 6px; min-height: 44px;">
+              <i data-lucide="arrow-left" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i> Lanjut Belanja
+            </a>
+            <span id="cart-total-items" style="font-size: 13px; color: var(--gray-text);"></span>
+          </div>
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div>
+          <div class="order-card" style="border: 1px solid var(--gray-mid); border-radius: 12px; padding: 24px;">
+            <h2 class="order-title" style="font-weight: 800; font-size: 18px; border-bottom: 1px solid var(--gray-mid); padding-bottom: 12px; margin-bottom: 16px;">
+              Ringkasan Order
+            </h2>
+            <div id="order-summary-container"></div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- CHECKOUT MODALS -->
-  <div id="checkout-modal"
-    style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); padding: 20px;">
+    <!-- CHECKOUT MODALS -->
+    <div id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title"
+      style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); padding: 20px;">
 
-    <div id="checkout-box"
-      style="background-color: #ffffff; border-radius: 16px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); position: relative; border: 1px solid var(--gray-mid); transition: all 0.3s ease-in-out;">
+      <div id="checkout-box" style="background-color: #ffffff; border-radius: 16px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); position: relative; border: 1px solid var(--gray-mid); transition: all 0.3s ease-in-out;">
 
-      <!-- Step 1: Form -->
-      <div id="checkout-step-1">
-        <div
-          style="background-color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--gray-mid); position: sticky; top: 0; z-index: 10;">
-          <h2
-            style="font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 800; text-transform: none; margin: 0;">
-            Lengkapi Data Pengiriman</h2>
-          <button onclick="closeCheckout()"
-            style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--gray-light); cursor: pointer; border: none; color: var(--text-secondary); font-weight: bold;"><i
-              data-lucide="x" style="width: 1em; height: 1em;"></i></button>
-        </div>
-
-        <form id="shipping-form" style="padding: 24px;">
-          <div style="display: flex; flex-direction: column; gap: 16px;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-              <div>
-                <label
-                  style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Nama
-                  Lengkap *</label>
-                <input id="form-name" type="text" required placeholder="Contoh: Budi Santoso"
-                  style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-size: 13px; outline: none;">
-              </div>
-              <div>
-                <label
-                  style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Nomor
-                  Telepon *</label>
-                <input id="form-phone" type="tel" required placeholder="Contoh: 081234567890" pattern="[0-9]+" title="Harus diisi dengan angka"
-                  oninvalid="this.setCustomValidity(this.validity.valueMissing ? 'Nomor telepon tidak boleh kosong' : 'Harus diisi dengan angka')"
-                  oninput="this.setCustomValidity('')"
-                  style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-size: 13px; outline: none;">
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-              <div>
-                <label
-                  style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Provinsi
-                  *</label>
-                <input id="form-prov" type="text" required placeholder="Contoh: Jawa Tengah"
-                  style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-size: 13px; outline: none; ">
-              </div>
-              <div>
-                <label
-                  style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Kabupaten/Kota
-                  *</label>
-                <input id="form-kab" type="text" required placeholder="Contoh: Magelang"
-                  style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-size: 13px; outline: none; ">
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-              <div>
-                <label
-                  style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Kecamatan
-                  *</label>
-                <input id="form-kec" type="text" required placeholder="Contoh: Kejajar"
-                  style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-size: 13px; outline: none;">
-              </div>
-              <div>
-                <label
-                  style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Desa/Kelurahan
-                  *</label>
-                <input id="form-kel" type="text" required placeholder="Contoh: Dieng"
-                  style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-size: 13px; outline: none;">
-              </div>
-            </div>
-
-            <div>
-              <label
-                style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Alamat
-                Lengkap Pengiriman *</label>
-              <textarea id="form-alamat" required rows="2" placeholder="Nama Jalan, Blok, No. Rumah, RT/RW"
-                style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-size: 13px; outline: none; resize: vertical;"></textarea>
-            </div>
-
-
+        <!-- Step 1: Form -->
+        <div id="checkout-step-1">
+          <div style="background-color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--gray-mid); position: sticky; top: 0; z-index: 10;">
+            <h2 id="checkout-modal-title" style="font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 800; text-transform: none; margin: 0;">
+              Lengkapi Data Pengiriman</h2>
+            <button type="button" class="bm-modal-close js-close-checkout" aria-label="Tutup jendela checkout">
+              <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+            </button>
           </div>
-          <button type="submit"
-            style="width: 100%; background: var(--grad-primary); color: var(--white); padding: 12px; border-radius: 8px; font-weight: 700; font-size: 14px; margin-top: 24px; border: none; cursor: pointer; transition: background 0.2s;">
-            Lanjutkan ke Pembayaran <i data-lucide="arrow-right"
-              style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i>
-          </button>
-        </form>
-      </div>
 
-      <!-- Step 2: WA Notif -->
-      <div id="checkout-step-2" style="display:none; padding: 36px 24px; text-align: center;">
-        <div
-          style="width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
-          <span style="font-size: 42px; color: var(--green-primary); display: inline-flex; align-items: center;"><i
-              data-lucide="message-circle" style="width: 1em; height: 1em;"></i></span>
+          <form id="shipping-form" style="padding: 24px;">
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                  <label for="form-name" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Nama Lengkap *</label>
+                  <input id="form-name" name="name" type="text" autocomplete="name" required placeholder="Contoh: Budi Santoso" class="bm-input">
+                </div>
+                <div>
+                  <label for="form-phone" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Nomor Telepon *</label>
+                  <input id="form-phone" name="tel" type="tel" autocomplete="tel" inputmode="numeric" required placeholder="Contoh: 081234567890" pattern="[0-9]+" title="Harus diisi dengan angka" class="bm-input">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                  <label for="form-prov" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Provinsi *</label>
+                  <input id="form-prov" name="provinsi" type="text" autocomplete="address-level1" required placeholder="Contoh: Jawa Tengah" class="bm-input">
+                </div>
+                <div>
+                  <label for="form-kab" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Kabupaten/Kota *</label>
+                  <input id="form-kab" name="kabupaten" type="text" autocomplete="address-level2" required placeholder="Contoh: Magelang" class="bm-input">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                  <label for="form-kec" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Kecamatan *</label>
+                  <input id="form-kec" name="kecamatan" type="text" autocomplete="address-level3" required placeholder="Contoh: Muntilan" class="bm-input">
+                </div>
+                <div>
+                  <label for="form-kel" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Desa/Kelurahan *</label>
+                  <input id="form-kel" name="desa" type="text" autocomplete="address-level4" required placeholder="Contoh: Sedayu" class="bm-input">
+                </div>
+              </div>
+
+              <div>
+                <label for="form-alamat" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Alamat Lengkap Pengiriman *</label>
+                <textarea id="form-alamat" name="street-address" autocomplete="street-address" required rows="2" placeholder="Nama Jalan, Blok, No. Rumah, RT/RW" class="bm-textarea"></textarea>
+              </div>
+            </div>
+            <button type="submit" style="width: 100%; background: var(--grad-primary); color: var(--white); padding: 12px; min-height: 48px; border-radius: 8px; font-weight: 700; font-size: 14px; margin-top: 24px; border: none; cursor: pointer;">
+              Lanjutkan ke Pembayaran <i data-lucide="arrow-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i>
+            </button>
+          </form>
         </div>
-        <h2
-          style="font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 900; color: var(--text-primary); margin-bottom: 12px; text-transform: none;">
-          Selesaikan Pemesanan di WhatsApp</h2>
-        <p
-          style="font-size: 13px; color: var(--text-secondary); line-height: 1.8; max-width: 340px; margin: 0 auto 24px;">
-          Klik tombol di bawah ini untuk menyimpan pesanan dan langsung membuka chat WhatsApp dengan Admin kami.
-        </p>
-        <div style="display: flex; justify-content: center; max-width: 320px; margin: 0 auto;">
-          <button id="btn-finish-checkout" onclick="finishCheckout()"
-            style="width: 100%; background: var(--grad-primary); color: var(--white); border: none; padding: 12px 32px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">
-            Buka WhatsApp & Selesai
+
+        <!-- Step 2: WA Notif -->
+        <div id="checkout-step-2" style="display:none; padding: 36px 24px; text-align: center;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+            <span style="font-size: 42px; color: var(--green-dark); display: inline-flex; align-items: center;"><i data-lucide="message-circle" style="width: 1em; height: 1em;"></i></span>
+          </div>
+          <h2 style="font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; text-transform: none;">
+            Selesaikan Pemesanan di WhatsApp</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.8; max-width: 340px; margin: 0 auto 24px;">
+            Klik tombol di bawah ini untuk menyimpan pesanan dan langsung membuka chat WhatsApp dengan Admin kami.
+          </p>
+          <div style="display: flex; justify-content: center; max-width: 320px; margin: 0 auto;">
+            <button type="button" id="btn-finish-checkout" style="width: 100%; background: var(--grad-primary); color: var(--white); border: none; padding: 12px 32px; min-height: 48px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">
+              Buka WhatsApp &amp; Selesai
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Order Created Confirmation -->
+        <div id="checkout-step-3" style="display:none; padding: 32px 24px; text-align: center;">
+          <div style="width: 68px; height: 68px; border-radius: 50%; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+            <i data-lucide="check-circle" style="width: 36px; height: 36px; color: #047857;"></i>
+          </div>
+          <h2 style="font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; text-transform: none;">
+            Pesanan Berhasil Dibuat!
+          </h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+            Simpan Nomor Order Anda untuk pelacakan &amp; konfirmasi pembayaran:
+          </p>
+          <div style="background: #ecfdf5; border: 1.5px dashed #047857; border-radius: 10px; padding: 14px; margin-bottom: 20px;">
+            <div style="font-size: 11px; color: #065f46; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Nomor Order Anda</div>
+            <div id="created-order-id" style="font-size: 20px; font-weight: 800; color: #064e3b; margin: 4px 0 8px; font-family: monospace;">-</div>
+            <button type="button" id="btn-copy-order-id" style="background: #fff; border: 1px solid #86efac; color: #065f46; padding: 8px 16px; min-height: 40px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">
+              Salin Nomor Order
+            </button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: 0 auto;">
+            <a id="created-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width: 100%; justify-content: center; padding: 12px; min-height: 44px; border-radius: 8px; font-size: 13.5px; text-decoration: none;">
+              Chat Admin via WhatsApp
+            </a>
+            <a id="created-konfirmasi-link" href="/konfirmasi" class="btn-outline" style="width: 100%; justify-content: center; padding: 11px; min-height: 44px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 700;">
+              Ke Halaman Konfirmasi Pembayaran
+            </a>
+            <button type="button" class="js-close-checkout" style="background: none; border: none; color: var(--gray-text); font-size: 13px; font-weight: 600; cursor: pointer; min-height: 44px;">
+              Tutup Jendela Ini
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm WA Modal -->
+    <div id="confirm-wa-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-wa-title"
+      style="display:none; position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px;">
+      <div style="background:var(--white); border-radius: 12px; width:100%; max-width:440px; padding:24px 20px; box-shadow:0 10px 25px rgba(0,0,0,0.1); border-left: 5px solid var(--green-dark); position:relative;">
+        <div style="display:flex; gap:14px; align-items:flex-start;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i data-lucide="check" style="width: 24px; height: 24px; color: var(--green-dark);"></i>
+          </div>
+          <div style="flex: 1;">
+            <h3 id="confirm-wa-title" style="font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 6px; color: var(--text-primary); margin-top:2px;">
+              Konfirmasi Nomor WhatsApp</h3>
+            <p id="confirm-wa-msg" style="font-size: 14px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">
+              Pastikan nomormu benar karena invoice akan dikirim ke WhatsApp.
+            </p>
+            <div style="display:flex; gap:12px; justify-content:flex-start; flex-wrap:wrap;">
+              <button type="button" class="js-cancel-wa" style="padding:10px 18px; min-height:44px; border-radius:8px; border:1px solid var(--gray-mid); background:var(--white); color:var(--text-primary); font-weight:600; font-size:13px; cursor:pointer;">Tidak (Cek Lagi)</button>
+              <button type="button" id="btn-proceed-wa" style="padding:10px 24px; min-height:44px; border-radius:8px; border:none; background:var(--grad-primary); color: var(--white); font-weight:700; font-size:13px; cursor:pointer;">Ya, Lanjut</button>
+            </div>
+          </div>
+          <button type="button" class="bm-modal-close js-cancel-wa" aria-label="Tutup konfirmasi WhatsApp">
+            <i data-lucide="x" style="width:20px; height:20px;"></i>
           </button>
         </div>
       </div>
+    </div>
 
-      <!-- Step 3: Order Created Confirmation (Fallback & Order ID Display) -->
-      <div id="checkout-step-3" style="display:none; padding: 32px 24px; text-align: center;">
-        <div style="width: 68px; height: 68px; border-radius: 50%; background: #dcfce7; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-          <i data-lucide="check-circle" style="width: 36px; height: 36px; color: #15803d;"></i>
-        </div>
-        <h2 style="font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 900; color: var(--text-primary); margin-bottom: 8px; text-transform: none;">
-          Pesanan Berhasil Dibuat!
+    <section class="cta-section">
+      <div class="cta-inner" style="display: flex; justify-content: center; align-items: center; text-align: center;">
+        <h2 class="cta-title" style="margin: 0; font-size: 30px; letter-spacing: -1px; text-transform: none;">
+          Pesan Produk Favoritmu Sekarang
         </h2>
-        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
-          Simpan Nomor Order Anda untuk pelacakan & konfirmasi pembayaran:
-        </p>
-        <div style="background: #f0fdf4; border: 1.5px dashed #15803d; border-radius: 10px; padding: 14px; margin-bottom: 20px;">
-          <div style="font-size: 11px; color: #166534; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Nomor Order Anda</div>
-          <div id="created-order-id" style="font-size: 20px; font-weight: 900; color: #0f5132; margin: 4px 0 8px; font-family: monospace;">-</div>
-          <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('created-order-id').textContent); this.textContent='âœ“ Tersalin!';" style="background: #fff; border: 1px solid #86efac; color: #15803d; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">
-            Salin Nomor Order
-          </button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: 0 auto;">
-          <a id="created-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width: 100%; justify-content: center; padding: 12px; border-radius: 8px; font-size: 13.5px; text-decoration: none;">
-            Chat Admin via WhatsApp
-          </a>
-          <a id="created-konfirmasi-link" href="konfirmasi.html" class="btn-outline" style="width: 100%; justify-content: center; padding: 11px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 700;">
-            Ke Halaman Konfirmasi Pembayaran
-          </a>
-          <button type="button" onclick="closeCheckout()" style="background: none; border: none; color: var(--gray-text); font-size: 12.5px; font-weight: 600; cursor: pointer; margin-top: 4px;">
-            Tutup Jendela Ini
-          </button>
-        </div>
       </div>
-
-    </div>
-  </div>
-
-  <section class="cta-section">
-    <div class="cta-inner" style="display: flex; justify-content: center; align-items: center; text-align: center;">
-      <h2 class="cta-title" style="margin: 0; font-size: 30px; letter-spacing: -1px; text-transform: none;">
-        Pesan Produk Favoritmu Sekarang
-      </h2>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="footer-inner">
-      <div
-        style="display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 auto; max-width: 520px;">
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 auto; max-width: 520px;">
         <div class="footer-logo" style="letter-spacing: 1px;">BATU<br />MERAPI</div>
         <p class="footer-desc">
-          Pusat kerajinan batu alam premium dan ornamen tradisional berkualitas tinggi langsung dari kaki Gunung Merapi,
-          Magelang.
+          Pusat kerajinan batu alam premium dan ornamen tradisional berkualitas tinggi langsung dari kaki Gunung Merapi, Magelang.
         </p>
+        <div class="footer-socials" style="justify-content: center; margin-bottom: 16px;">
+          <a href="https://www.instagram.com/batu_merapi/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram Batu Merapi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+          <a href="https://www.facebook.com/syarif.art.stone/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Facebook Batu Merapi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+        </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span class="footer-copy">Batu Merapi Â© 2015â€“2026, All Rights Reserved</span>
-
+      <span class="footer-copy">Batu Merapi &copy; 2015&ndash;2026, All Rights Reserved</span>
     </div>
   </footer>
 
-  <!-- Confirm WA Modal -->
-  <div id="confirm-wa-modal"
-    style="display:none; position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px;">
-    <div
-      style="background:var(--white); border-radius: 12px; width:100%; max-width:440px; padding:24px 20px 24px 20px; box-shadow:0 10px 25px rgba(0,0,0,0.1); border-left: 5px solid var(--green-primary); position:relative; animation: slideUp 0.3s ease;">
-      <div style="display:flex; gap:16px; align-items:flex-start;">
-        <div
-          style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-          <i data-lucide="check" style="width: 24px; height: 24px; color: var(--green-primary);"></i>
-        </div>
-        <div style="flex: 1;">
-          <h3
-            style="font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 6px; color: var(--text-primary); margin-top:2px;">
-            Konfirmasi Nomor WhatsApp</h3>
-          <p id="confirm-wa-msg"
-            style="font-size: 14px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">
-            Pastikan nomormu benar karena invoice akan dikirim ke WhatsApp.
-          </p>
-          <div style="display:flex; gap:12px; justify-content:flex-start;">
-            <button onclick="cancelWhatsApp()"
-              style="padding:10px 20px; border-radius:8px; border:1px solid var(--gray-mid); background:var(--white); color:var(--text-secondary); font-weight:600; font-size:13px; cursor:pointer; transition:background 0.2s;"
-              onmouseover="this.style.background='var(--off-white)'"
-              onmouseout="this.style.background='var(--white)'">Tidak (Cek
-              Lagi)</button>
-            <button onclick="proceedToWhatsApp()"
-              style="padding:10px 24px; border-radius:8px; border:none; background:var(--off-white); color: var(--green-primary); font-weight:700; font-size:13px; cursor:pointer; transition:background 0.2s;"
-              onmouseover="this.style.background='var(--off-white)'"
-              onmouseout="this.style.background='var(--off-white)'">Ya,
-              Lanjut</button>
-          </div>
-        </div>
-        <button onclick="cancelWhatsApp()"
-          style="background:transparent; border:none; color:var(--gray-text); cursor:pointer; padding:4px;"
-          onmouseover="this.style.color='var(--text-secondary)'" onmouseout="this.style.color='var(--gray-text)'">
-          <i data-lucide="x" style="width:20px; height:20px;"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/products.js?v=5"></script>
-  <script src="js/main.js?v=5"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      renderCart();
-
-      document.getElementById('shipping-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const phone = document.getElementById('form-phone').value;
-        document.getElementById('confirm-wa-msg').innerHTML = `Pastikan nomor WhatsApp <strong>${escapeHtml(phone)}</strong> benar, karena rincian tagihan (invoice) akan dikirimkan ke nomor tersebut.`;
-        document.getElementById('confirm-wa-modal').style.display = 'flex';
-        if (window.lucide) lucide.createIcons();
-      });
-
-      window.proceedToWhatsApp = function () {
-        document.getElementById('confirm-wa-modal').style.display = 'none';
-        document.getElementById('checkout-step-1').style.display = 'none';
-        document.getElementById('checkout-box').style.maxWidth = '450px';
-        document.getElementById('checkout-step-2').style.display = 'block';
-      };
-
-      window.cancelWhatsApp = function () {
-        document.getElementById('confirm-wa-modal').style.display = 'none';
-      };
-    });
-
-    function renderCart() {
-      const cart = getCart();
-      const itemsContainer = document.getElementById('cart-items-container');
-      const summaryContainer = document.getElementById('order-summary-container');
-      const actionsBottom = document.getElementById('cart-actions-bottom');
-
-      if (cart.length === 0) {
-        itemsContainer.innerHTML = `
-          <div style="padding: 48px; text-align: center; color: var(--gray-text);">
-            <i data-lucide="shopping-cart" style="width:52px; height:52px; color:var(--gray-mid); margin: 0 auto 14px; display:block;"></i>
-            <p style="font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Keranjang Anda Kosong</p>
-            <p style="font-size: 13px; margin-bottom: 20px;">Yuk mulai belanja kerajinan batu pilihan Anda!</p>
-            <a href="katalog.html" class="btn-primary" style="display: inline-flex; background: var(--grad-primary);">Belanja Sekarang <i data-lucide="arrow-right" style="width: 1em; height: 1em; display: inline-block; vertical-align: middle;"></i></a>
-          </div>
-        `;
-        summaryContainer.innerHTML = `<p style="font-size: 13px; color: var(--gray-text); text-align: center; padding: 20px 0;">Belum ada produk di keranjang</p>`;
-        actionsBottom.style.display = 'none';
-        if (window.lucide) lucide.createIcons();
-        return;
-      }
-
-      let itemsHtml = '';
-      let subtotal = 0;
-      let totalQty = 0;
-
-      cart.forEach(item => {
-        subtotal += item.price * item.qty;
-        totalQty += item.qty;
-        itemsHtml += `
-          <div class="cart-item" style="border-bottom: 1px solid var(--gray-mid);">
-            <div class="cart-item-img">
-              <img src="${escapeHtml(window.sanitizeUrl(item.image, 'images/media__1780324962198.jpg'))}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none'">
-            </div>
-            <div class="cart-item-info">
-              <div class="cart-item-name" style="color: var(--text-primary);">${escapeHtml(item.name)}</div>
-              <div class="cart-item-meta">Ukuran: <strong>${escapeHtml(item.size)}</strong></div>
-              <div class="cart-item-meta">Warna/Tipe: <strong>${escapeHtml(item.color)}</strong></div>
-              <div class="cart-item-price" style="color: var(--green-primary);">${formatRp(item.price)}</div>
-            </div>
-            <div class="cart-item-right">
-              <button onclick="handleRemove(${Number(item.id)})" title="Hapus dari keranjang" style="color: var(--red); cursor: pointer; background:none; border:none; padding:4px;">
-                <i data-lucide="trash-2" style="width:16px; height:16px;"></i>
-              </button>
-              
-              <div class="cart-qty-ctrl" style="border: 1.5px solid var(--gray-mid); border-radius: 8px; display:flex; align-items:center;">
-                <button onclick="handleUpdateQty(${Number(item.id)}, -1)" style="background: none; border: none; cursor: pointer; padding:4px 8px; display: inline-flex; align-items: center;"><i data-lucide="minus" style="width: 1em; height: 1em;"></i></button>
-                <span style="font-weight: 700; width:24px; text-align:center;">${Number(item.qty)}</span>
-                <button onclick="handleUpdateQty(${Number(item.id)}, 1)" style="background: none; border: none; cursor: pointer; padding:4px 8px;">+</button>
-              </div>
-              
-              <div style="font-size: 13px; font-weight: 700; color: var(--green-primary);">
-                ${formatRp(item.price * item.qty)}
-              </div>
-            </div>
-          </div>
-        `;
-      });
-
-      itemsContainer.innerHTML = itemsHtml;
-      actionsBottom.style.display = 'flex';
-      document.getElementById('cart-total-items').textContent = `${totalQty} item dalam keranjang`;
-
-      summaryContainer.innerHTML = `
-        <div style="display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px;">
-          <span>Subtotal</span>
-          <span style="font-weight: 600;">${formatRp(subtotal)}</span>
-        </div>
-        <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--gray-mid); padding: 16px 0 8px; font-size: 18px; font-weight: 800; color: var(--green-primary);">
-          <span>Total Tagihan</span>
-          <span>${formatRp(subtotal)}</span>
-        </div>
-        <button onclick="openCheckout()" style="width: 100%; background: var(--grad-primary); color: var(--white); padding: 14px; border-radius: 8px; font-weight: 800; font-size: 14px; border: none; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top:16px;">
-          Checkout Baru
-          <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
-        </button>
-      `;
-      if (window.lucide) lucide.createIcons();
-    }
-
-    window.handleUpdateQty = function (id, delta) {
-      updateCartQty(id, delta);
-      renderCart();
-    }
-
-    window.handleRemove = function (id) {
-      removeCartItem(id);
-      renderCart();
-    }
-
-    // Checkout functions
-    let isSubmittingOrder = false;
-
-    window.openCheckout = function () {
-      document.getElementById('checkout-modal').style.display = 'flex';
-      document.getElementById('checkout-step-1').style.display = 'block';
-      document.getElementById('checkout-step-2').style.display = 'none';
-      const step3 = document.getElementById('checkout-step-3');
-      if (step3) step3.style.display = 'none';
-      document.getElementById('checkout-box').style.maxWidth = '540px';
-    }
-
-    window.closeCheckout = function () {
-      document.getElementById('checkout-modal').style.display = 'none';
-    }
-    
-    window.finishCheckout = async function () {
-      if (isSubmittingOrder) return;
-      const cart = getCart();
-      if (cart.length === 0) return;
-
-      const finishBtn = document.getElementById('btn-finish-checkout');
-      const originalBtnText = finishBtn ? finishBtn.textContent : 'Buka WhatsApp & Selesai';
-      isSubmittingOrder = true;
-      if (finishBtn) {
-        finishBtn.disabled = true;
-        finishBtn.textContent = 'Menyimpan Pesanan...';
-      }
-
-      const customerName = document.getElementById('form-name') ? document.getElementById('form-name').value.trim() : 'Guest';
-      const phone = document.getElementById('form-phone') ? document.getElementById('form-phone').value.trim() : '';
-      const provinsi = document.getElementById('form-prov') ? document.getElementById('form-prov').value.trim() : '';
-      const kabupaten = document.getElementById('form-kab') ? document.getElementById('form-kab').value.trim() : '';
-      const kecamatan = document.getElementById('form-kec') ? document.getElementById('form-kec').value.trim() : '';
-      const desa = document.getElementById('form-kel') ? document.getElementById('form-kel').value.trim() : '';
-      const alamatLengkap = document.getElementById('form-alamat') ? document.getElementById('form-alamat').value.trim() : '';
-
-      // Build items array for API (termasuk ukuran produk yang dipilih)
-      const items = cart.map(item => ({
-        product_id: item.product_id,
-        qty: item.qty,
-        ukuran: item.size || ''
-      }));
-
-      try {
-        const apiBase = window.PUBLIC_API_BASE || 'https://batumerapi.biz.id/api';
-        const res = await fetch(`${apiBase}/order`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            nama_pembeli: customerName,
-            telepon: phone,
-            provinsi: provinsi,
-            kabupaten: kabupaten,
-            kecamatan: kecamatan,
-            desa: desa,
-            alamat_lengkap: alamatLengkap,
-            items: items
-          })
-        });
-
-        const json = await res.json();
-
-        if (json.success) {
-          const orderId = json.data.order_id;
-          const totalStr = formatRp(json.data.total_tagihan);
-          const itemSummary = cart.map(i => `- ${i.name} (${i.size || 'Standar'}) x${i.qty}`).join('\n');
-          const fullAddressStr = [alamatLengkap, desa, kecamatan, kabupaten, provinsi].filter(Boolean).join(', ');
-          const waMessage = `Halo Admin Batu Merapi,\n\nSaya ingin mengonfirmasi pesanan baru:\n*Nomor Order*: ${orderId}\n*Nama*: ${customerName}\n*No. HP*: ${phone}\n*Alamat Pengiriman*: ${fullAddressStr}\n\n*Detail Pesanan*:\n${itemSummary}\n\n*Total Tagihan*: ${totalStr}\n\nMohon informasi selanjutnya untuk pembayaran. Terima kasih!`;
-          
-          let targetWa = '6287846725184';
-          try {
-            const waRes = await fetch(`${apiBase}/settings/whatsapp`);
-            const waJson = await waRes.json();
-            if (waJson.success && waJson.whatsapp) {
-              targetWa = waJson.whatsapp.replace(/[^0-9]/g, '');
-            }
-          } catch (e) {}
-
-          const waUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(waMessage)}`;
-
-          clearCart();
-          renderCart();
-          document.getElementById('shipping-form').reset();
-
-          // Show Step 3 with Order ID & direct links so mobile popup blockers never lose the Order ID
-          document.getElementById('checkout-step-2').style.display = 'none';
-          const step3 = document.getElementById('checkout-step-3');
-          if (step3) {
-            document.getElementById('created-order-id').textContent = orderId;
-            document.getElementById('created-wa-link').href = waUrl;
-            document.getElementById('created-konfirmasi-link').href = `konfirmasi.html?order_id=${encodeURIComponent(orderId)}`;
-            step3.style.display = 'block';
-            if (window.lucide) lucide.createIcons();
-          }
-
-          window.open(waUrl, '_blank', 'noopener,noreferrer');
-
-          if (window.showGlobalToast) {
-            window.showGlobalToast(
-              'PESANAN BERHASIL!',
-              `Order ${orderId} telah dibuat. Total: ${totalStr}`,
-              'success',
-              false
-            );
-          }
-        } else {
-          alert('Gagal membuat pesanan: ' + (json.message || 'Unknown error'));
-        }
-      } catch (err) {
-        console.error('Checkout error:', err);
-        alert('Gagal terhubung ke server. Silakan coba lagi.');
-      } finally {
-        isSubmittingOrder = false;
-        if (finishBtn) {
-          finishBtn.disabled = false;
-          finishBtn.textContent = originalBtnText;
-        }
-      }
-    }
-
-
-  </script>
+  <script defer src="js/icons.js?v=6"></script>
+  <script defer src="js/products.js?v=6"></script>
+  <script defer src="js/main.js?v=6"></script>
+  <script defer src="js/pages.js?v=6"></script>
 </body>
 
-
-
+</html>

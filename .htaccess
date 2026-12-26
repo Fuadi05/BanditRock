@@ -1,5 +1,7 @@
-# BEGIN Security Hardening
+# BEGIN Security Hardening & Performance
 Options -Indexes
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .html .css .js .xml .txt .json
 
 # Blokir akses langsung ke file sensitif (tetap izinkan .well-known untuk AutoSSL)
 <FilesMatch "(^\.(env|git|htaccess|htpasswd|user\.ini)|(\.(sql|bak|backup|old|log|pem|key|ppk|rsa|zip|tar|gz))$)">
@@ -14,9 +16,22 @@ Options -Indexes
   Header always set Permissions-Policy "camera=(), geolocation=(), microphone=()"
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
   Header always set Cross-Origin-Resource-Policy "same-site"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://eclrrunfkcklctbengnu.supabase.co; connect-src 'self' https://batumerapi.biz.id https://eclrrunfkcklctbengnu.supabase.co; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://eclrrunfkcklctbengnu.supabase.co; connect-src 'self' https://batumerapi.biz.id https://eclrrunfkcklctbengnu.supabase.co; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 </IfModule>
-# END Security Hardening
+
+# Cache-Control untuk aset statis & dokumen HTML (bfcache-friendly)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(webp|png|jpe?g|gif|ico|svg|woff2)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+# END Security Hardening & Performance
 
 # BEGIN Custom Rewrite Rules for Clean URLs
 <IfModule mod_rewrite.c>
