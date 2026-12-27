@@ -12,6 +12,7 @@ const supabase = require('../config/supabase')
 const verifyToken = require('../middleware/auth')
 const {
   generateOrderId,
+  asTrimmedString,
   isValidPhone,
   isValidIsoDate,
   isValidYearMonth,
@@ -19,14 +20,32 @@ const {
   sanitizeHttpUrl
 } = require('../utils/security')
 const {
+  loginLimiter,
+  adminActionLimiter,
+  adminProfileLimiter,
+  checkAccountLockout,
+  recordAccountFailure,
+  clearAccountFailures
+} = require('../middleware/rateLimiter')
+const {
   PRODUCTS_BUCKET,
+  chunkArray,
   signPaymentProofs,
   invalidateProductCache
 } = require('../utils/storage')
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 1,
+    fields: 0,
+    fieldSize: 0,
+    fieldNameSize: 100,
+    parts: 1,
+    fieldNestingDepth: 0,
+    fieldArrayIndexLimit: 0
+  },
   fileFilter: (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']
     if (allowedTypes.includes(file.mimetype)) cb(null, true)
@@ -35,6 +54,13 @@ const upload = multer({
 })
 
 const router = express.Router()
+
+// Jangan cache respons sensitif admin di browser maupun proxy
+router.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, max-age=0')
+  res.setHeader('Pragma', 'no-cache')
+  next()
+})
 
 const ALLOWED_ORDER_STATUSES = [
   'pending',
@@ -47,8 +73,42 @@ const ALLOWED_ORDER_STATUSES = [
   'cancelled'
 ]
 
-// Hash bcrypt dummy valid untuk mitigasi timing attack saat username tidak ditemukan
-const DUMMY_BCRYPT_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy'
+const ADMIN_LIST_DEFAULT_LIMIT = 200
+const ADMIN_LIST_MAX_LIMIT = 500
+const SUPABASE_IN_CHUNK_SIZE = 100
+
+function parseListPagination(query) {
+  const rawLimit = typeof query.limit === 'string' ? Number(query.limit) : NaN
+  const rawPage = typeof query.page === 'string' ? Number(query.page) : NaN
+  const limit = Number.isInteger(rawLimit) && rawLimit >= 1
+    ? Math.min(rawLimit, ADMIN_LIST_MAX_LIMIT)
+    : ADMIN_LIST_DEFAULT_LIMIT
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1
+  const from = (page - 1) * limit
+  const to = from + limit - 1
+  return { page, limit, from, to }
+}
+
+async function fetchInChunks(table, selectCols, filterCol, ids, orderOpts) {
+  const uniqueIds = [...new Set((ids || []).filter(Boolean))]
+  if (uniqueIds.length === 0) return []
+  const chunks = chunkArray(uniqueIds, SUPABASE_IN_CHUNK_SIZE)
+  const results = []
+  for (const chunk of chunks) {
+    let q = supabase.from(table).select(selectCols).in(filterCol, chunk)
+    if (orderOpts && orderOpts.column) {
+      q = q.order(orderOpts.column, { ascending: Boolean(orderOpts.ascending) })
+    }
+    const { data, error } = await q
+    if (error) throw error
+    if (Array.isArray(data)) results.push(...data)
+  }
+  return results
+}
+
+// Hash bcrypt dummy valid COST 12 (setara dengan bcrypt.hash(..., 12) di PUT /profile)
+// untuk mitigasi timing attack saat username tidak ditemukan atau dinonaktifkan
+const DUMMY_BCRYPT_HASH = '$2a$12$gOtKB06nHQqnr7xTKx7bRet0XhafABmpg45QNFVF81HERGBaY/r5i'
 
 function signAdminToken(admin) {
   return jwt.sign(
@@ -69,46 +129,50 @@ function signAdminToken(admin) {
 // ─────────────────────────────────────────────
 // POST /api/admin/login
 // Verifikasi kredensial admin -> return token JWT (berlaku 24 jam)
-// Dilindungi oleh loginLimiter di index.js
+// Dilindungi oleh loginLimiter (per-IP /64) & per-username lockout
 // ─────────────────────────────────────────────
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
-    const { username, password } = req.body
+    const { username, password } = req.body || {}
 
-    if (!username || !password) {
+    if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
       return res.status(400).json({
         success: false,
         message: 'Username dan password wajib diisi.'
       })
     }
 
-    const cleanUsername = String(username).trim()
-    const rawPassword = String(password)
+    const cleanUsername = username.trim()
+    const rawPassword = password
 
-    if (cleanUsername.length > 100 || rawPassword.length > 128) {
+    if (cleanUsername.length > 100 || Buffer.byteLength(rawPassword, 'utf8') > 72) {
+      await bcrypt.compare('dummy', DUMMY_BCRYPT_HASH)
       return res.status(401).json({
         success: false,
         message: '⛔ Username atau password salah.'
       })
     }
 
-    if (cleanUsername.startsWith('admin_disabled_')) {
-      await bcrypt.compare(rawPassword, DUMMY_BCRYPT_HASH)
-      return res.status(401).json({
+    const lockoutKey = `login:${cleanUsername.toLowerCase()}`
+    const lockState = checkAccountLockout(lockoutKey)
+    if (lockState.locked) {
+      return res.status(429).json({
         success: false,
-        message: '⛔ Username atau password salah.'
+        message: '⛔ Terlalu banyak percobaan login gagal untuk akun ini. Silakan coba lagi nanti.'
       })
     }
 
+    // Jalankan query DB secara seragam sebelum menolak akun disabled agar latensi konsisten
     const { data: admin, error } = await supabase
       .from('admins')
       .select('id, username, password_hash, token_version')
       .eq('username', cleanUsername)
       .single()
 
-    if (error || !admin) {
-      // Tetap jalankan bcrypt.compare agar latensi respons seragam (anti user enumeration via timing)
+    const isDisabled = cleanUsername.startsWith('admin_disabled_')
+    if (isDisabled || error || !admin) {
       await bcrypt.compare(rawPassword, DUMMY_BCRYPT_HASH)
+      recordAccountFailure(lockoutKey)
       return res.status(401).json({
         success: false,
         message: '⛔ Username atau password salah.'
@@ -118,12 +182,14 @@ router.post('/login', async (req, res) => {
     const isMatch = await bcrypt.compare(rawPassword, admin.password_hash)
 
     if (!isMatch) {
+      recordAccountFailure(lockoutKey)
       return res.status(401).json({
         success: false,
         message: '⛔ Username atau password salah.'
       })
     }
 
+    clearAccountFailures(lockoutKey)
     const token = signAdminToken(admin)
 
     res.json({
@@ -155,17 +221,26 @@ router.use(verifyToken)
 
 // ─────────────────────────────────────────────
 // POST /api/admin/logout
-// Mencabut sesi JWT aktif di sisi server dengan menaikkan token_version
+// Mencabut sesi JWT aktif di sisi server dengan CAS pada token_version
 // ─────────────────────────────────────────────
 router.post('/logout', async (req, res) => {
   try {
-    const nextVersion = (req.admin.token_version || 1) + 1
-    const { error } = await supabase
+    const currentVersion = req.admin.token_version || 1
+    const nextVersion = currentVersion + 1
+    const { data: updatedRows, error } = await supabase
       .from('admins')
       .update({ token_version: nextVersion })
       .eq('id', req.admin.id)
+      .eq('token_version', currentVersion)
+      .select('id')
 
     if (error) throw error
+    if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: '⛔ Sesi sudah dicabut atau berubah.'
+      })
+    }
 
     res.json({
       success: true,
@@ -185,7 +260,7 @@ router.post('/logout', async (req, res) => {
 // POST /api/admin/upload
 // Endpoint untuk mengunggah gambar produk / avatar (validasi magic bytes)
 // ─────────────────────────────────────────────
-router.post('/upload', upload.single('image'), async (req, res) => {
+router.post('/upload', adminActionLimiter, upload.single('image'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ success: false, message: 'Tidak ada file yang diunggah.' })
   }
@@ -539,15 +614,19 @@ router.delete('/produk/:id', async (req, res) => {
 // ─────────────────────────────────────────────
 router.get('/dashboard', async (req, res) => {
   try {
+    const { from, to } = parseListPagination(req.query)
+
     const query1 = supabase
       .from('orders')
       .select('id, nama_pembeli, telepon, total_tagihan, status, created_at')
       .order('created_at', { ascending: false })
+      .range(from, to)
 
     const query2 = supabase
       .from('custom_orders')
       .select('id, nama_pembeli, telepon, total_tagihan, status, created_at')
       .order('created_at', { ascending: false })
+      .range(from, to)
 
     const [res1, res2] = await Promise.all([query1, query2])
 
@@ -580,10 +659,12 @@ router.get('/dashboard', async (req, res) => {
 
 // ─────────────────────────────────────────────
 // GET /api/admin/orders
-// Mengambil seluruh pesanan reguler beserta alamat, ukuran item, dan pembayaran
+// Mengambil pesanan reguler berpaginasi beserta pembayaran (chunked .in() + error check)
 // ─────────────────────────────────────────────
 router.get('/orders', async (req, res) => {
   try {
+    const { page, limit, from, to } = parseListPagination(req.query)
+
     const { data: orders, error } = await supabase
       .from('orders')
       .select(`
@@ -606,34 +687,38 @@ router.get('/orders', async (req, res) => {
         )
       `)
       .order('created_at', { ascending: false })
+      .range(from, to)
 
     if (error) throw error
 
-    const orderIds = orders.map(o => o.id)
+    const orderIds = (orders || []).map(o => o.id)
     const paymentsMap = {}
     if (orderIds.length > 0) {
-      const { data: paymentsData } = await supabase
-        .from('payments')
-        .select('id, order_id, nama_pengirim, bank_pengirim, no_rekening, tanggal_transfer, nominal, catatan, bukti_url, status_verifikasi, created_at')
-        .in('order_id', orderIds)
-        .order('created_at', { ascending: false })
+      const paymentsData = await fetchInChunks(
+        'payments',
+        'id, order_id, nama_pengirim, bank_pengirim, no_rekening, tanggal_transfer, nominal, catatan, bukti_url, status_verifikasi, created_at',
+        'order_id',
+        orderIds,
+        { column: 'created_at', ascending: false }
+      )
 
-      if (paymentsData) {
-        const signedPayments = await signPaymentProofs(supabase, paymentsData)
-        signedPayments.forEach(p => {
-          if (!paymentsMap[p.order_id]) paymentsMap[p.order_id] = []
-          paymentsMap[p.order_id].push(p)
-        })
-      }
+      paymentsData.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      const signedPayments = await signPaymentProofs(supabase, paymentsData)
+      signedPayments.forEach(p => {
+        if (!paymentsMap[p.order_id]) paymentsMap[p.order_id] = []
+        paymentsMap[p.order_id].push(p)
+      })
     }
 
-    const data = orders.map(o => ({
+    const data = (orders || []).map(o => ({
       ...o,
       payments: paymentsMap[o.id] || []
     }))
 
     res.json({
       success: true,
+      page,
+      limit,
       count: data.length,
       data
     })
@@ -801,24 +886,27 @@ router.post('/order', async (req, res) => {
 // ─────────────────────────────────────────────
 router.get('/verifikasi', async (req, res) => {
   try {
+    const { page, limit, from, to } = parseListPagination(req.query)
+
     const { data: payments, error } = await supabase
       .from('payments')
       .select('id, order_id, bank_pengirim, nominal, bukti_url, status_verifikasi, created_at')
       .eq('status_verifikasi', false)
       .order('created_at', { ascending: true })
+      .range(from, to)
 
     if (error) throw error
 
-    const orderIds = (payments || []).map(p => p.order_id)
+    const orderIds = [...new Set((payments || []).map(p => p.order_id).filter(Boolean))]
     const ordersMap = {}
 
     if (orderIds.length > 0) {
-      const [normalRes, customRes] = await Promise.all([
-        supabase.from('orders').select('id, nama_pembeli, telepon, total_tagihan, status').in('id', orderIds),
-        supabase.from('custom_orders').select('id, nama_pembeli, telepon, total_tagihan, status').in('id', orderIds)
+      const [normalRows, customRows] = await Promise.all([
+        fetchInChunks('orders', 'id, nama_pembeli, telepon, total_tagihan, status', 'id', orderIds),
+        fetchInChunks('custom_orders', 'id, nama_pembeli, telepon, total_tagihan, status', 'id', orderIds)
       ])
-      ;(normalRes.data || []).forEach(o => { ordersMap[o.id] = o })
-      ;(customRes.data || []).forEach(o => { ordersMap[o.id] = o })
+      normalRows.forEach(o => { ordersMap[o.id] = o })
+      customRows.forEach(o => { ordersMap[o.id] = o })
     }
 
     const signedPayments = await signPaymentProofs(supabase, payments || [])
@@ -829,6 +917,8 @@ router.get('/verifikasi', async (req, res) => {
 
     res.json({
       success: true,
+      page,
+      limit,
       count: data.length,
       message: data.length > 0
         ? `📋 Ada ${data.length} bukti transfer menunggu verifikasi.`
@@ -1049,16 +1139,20 @@ router.get('/profile', async (req, res) => {
 
 // ─────────────────────────────────────────────
 // PUT /api/admin/profile
-// Update akun admin yang sedang login (verifikasi password saat ini + rotasi token_version)
+// Update akun admin yang sedang login:
+// - Perubahan password, username, atau whatsapp WAJIB verifikasi current_password + lockout
+// - Perubahan password/username merotasi token_version dengan CAS pada req.admin.token_version
+// - JWT baru HANYA diterbitkan ketika token_version dirotasi (bukan perpanjangan tak terbatas)
 // ─────────────────────────────────────────────
-router.put('/profile', async (req, res) => {
+router.put('/profile', adminProfileLimiter, async (req, res) => {
   try {
     const adminId = req.admin.id
+    const sessionTokenVersion = req.admin.token_version || 1
     const { username, whatsapp, password, current_password, avatar_url } = req.body || {}
 
     const { data: currentAdmin, error: fetchErr } = await supabase
       .from('admins')
-      .select('id, username, password_hash, token_version')
+      .select('id, username, whatsapp, password_hash, token_version')
       .eq('id', adminId)
       .single()
 
@@ -1066,55 +1160,61 @@ router.put('/profile', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Admin tidak ditemukan.' })
     }
 
+    if ((currentAdmin.token_version || 1) !== sessionTokenVersion) {
+      return res.status(401).json({
+        success: false,
+        message: '⛔ Sesi Anda telah berakhir atau dicabut. Silakan login ulang.'
+      })
+    }
+
     const updates = {}
+    let usernameChanged = false
+    let whatsappChanged = false
+    let passwordChanged = false
+    let rawNewPass = ''
 
     if (username !== undefined) {
-      const cleanUser = String(username).trim()
-      if (!/^[a-zA-Z0-9._-]{3,50}$/.test(cleanUser) || cleanUser.startsWith('admin_disabled_')) {
+      const cleanUser = asTrimmedString(username, 50)
+      if (!cleanUser || !/^[a-zA-Z0-9._-]{3,50}$/.test(cleanUser) || cleanUser.startsWith('admin_disabled_')) {
         return res.status(400).json({
           success: false,
           message: 'Username harus 3–50 karakter (huruf, angka, titik, garis bawah, atau tanda hubung).'
         })
       }
-      updates.username = cleanUser
-    }
-
-    if (password !== undefined && String(password).length > 0) {
-      const rawNewPass = String(password)
-      if (!current_password) {
-        return res.status(400).json({
-          success: false,
-          message: 'Masukkan Password Saat Ini untuk mengubah password.'
-        })
+      if (cleanUser !== currentAdmin.username) {
+        usernameChanged = true
+        updates.username = cleanUser
       }
-      const isCurrentValid = await bcrypt.compare(String(current_password), currentAdmin.password_hash)
-      if (!isCurrentValid) {
-        return res.status(400).json({
-          success: false,
-          message: 'Password Saat Ini salah.'
-        })
-      }
-      if (rawNewPass.length < 8 || rawNewPass.length > 128) {
-        return res.status(400).json({
-          success: false,
-          message: 'Password baru minimal 8 karakter.'
-        })
-      }
-      updates.password_hash = await bcrypt.hash(rawNewPass, 12)
-      // Cabut seluruh sesi lama pada perangkat lain
-      updates.token_version = (currentAdmin.token_version || 1) + 1
     }
 
     if (whatsapp !== undefined) {
-      const cleanWa = String(whatsapp).trim()
-      if (!isValidPhone(cleanWa)) {
+      const cleanWa = asTrimmedString(whatsapp, 25)
+      if (!cleanWa || !isValidPhone(cleanWa)) {
         return res.status(400).json({ success: false, message: 'Format nomor WhatsApp tidak valid.' })
       }
-      updates.whatsapp = cleanWa
+      if (cleanWa !== (currentAdmin.whatsapp || '')) {
+        whatsappChanged = true
+        updates.whatsapp = cleanWa
+      }
+    }
+
+    if (password !== undefined && password !== null && password !== '') {
+      if (typeof password !== 'string') {
+        return res.status(400).json({ success: false, message: 'Format password baru tidak valid.' })
+      }
+      rawNewPass = password
+      // Validasi kebijakan password SEBELUM bcrypt.compare (cegah silent password oracle & truncasi 72-byte bcrypt)
+      if (rawNewPass.trim().length < 8 || Buffer.byteLength(rawNewPass, 'utf8') > 72) {
+        return res.status(400).json({
+          success: false,
+          message: 'Password baru minimal 8 karakter (bukan spasi saja) dan maksimal 72 byte UTF-8.'
+        })
+      }
+      passwordChanged = true
     }
 
     if (avatar_url !== undefined) {
-      if (avatar_url === null || String(avatar_url).trim() === '') {
+      if (avatar_url === null || (typeof avatar_url === 'string' && avatar_url.trim() === '')) {
         updates.avatar_url = null
       } else {
         const cleanAvatar = sanitizeHttpUrl(avatar_url, false)
@@ -1125,16 +1225,67 @@ router.put('/profile', async (req, res) => {
       }
     }
 
-    if (Object.keys(updates).length === 0) {
-      return res.status(400).json({ success: false, message: 'Tidak ada perubahan profil yang dikirim.' })
+    const requiresReauth = passwordChanged || usernameChanged || whatsappChanged
+    if (requiresReauth) {
+      const lockoutKey = `profile:${adminId}`
+      const lockState = checkAccountLockout(lockoutKey)
+      if (lockState.locked) {
+        return res.status(429).json({
+          success: false,
+          message: '⛔ Terlalu banyak percobaan verifikasi password salah. Silakan tunggu 15 menit.'
+        })
+      }
+
+      if (typeof current_password !== 'string' || !current_password || Buffer.byteLength(current_password, 'utf8') > 72) {
+        return res.status(400).json({
+          success: false,
+          message: 'Masukkan Password Saat Ini untuk mengubah username, nomor WhatsApp, atau password.'
+        })
+      }
+
+      const isCurrentValid = await bcrypt.compare(current_password, currentAdmin.password_hash)
+      if (!isCurrentValid) {
+        recordAccountFailure(lockoutKey)
+        return res.status(400).json({
+          success: false,
+          message: 'Password Saat Ini salah.'
+        })
+      }
+      clearAccountFailures(lockoutKey)
     }
 
-    const { data: updatedAdmin, error } = await supabase
+    if (passwordChanged) {
+      updates.password_hash = await bcrypt.hash(rawNewPass, 12)
+    }
+
+    const shouldRotateToken = passwordChanged || usernameChanged
+    if (shouldRotateToken) {
+      // Cabut seluruh sesi lama pada perangkat lain
+      updates.token_version = sessionTokenVersion + 1
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.json({
+        success: true,
+        message: 'Tidak ada perubahan profil yang perlu disimpan.',
+        data: {
+          admin: {
+            id: currentAdmin.id,
+            username: currentAdmin.username,
+            whatsapp: currentAdmin.whatsapp || '6287846725184',
+            avatar_url: avatar_url !== undefined ? updates.avatar_url : undefined
+          }
+        }
+      })
+    }
+
+    // Optimistic lock (CAS) menggunakan req.admin.token_version agar balapan dengan logout/rotasi tidak lolos
+    const { data: updatedRows, error } = await supabase
       .from('admins')
       .update(updates)
       .eq('id', adminId)
+      .eq('token_version', sessionTokenVersion)
       .select('id, username, whatsapp, avatar_url, token_version')
-      .single()
 
     if (error) {
       if (error.code === '23505') {
@@ -1143,20 +1294,32 @@ router.put('/profile', async (req, res) => {
       throw error
     }
 
-    const newToken = signAdminToken(updatedAdmin)
+    if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: '⛔ Sesi telah berubah atau dicabut saat pembaruan berlangsung. Silakan login ulang.'
+      })
+    }
+
+    const updatedAdmin = updatedRows[0]
+    const responseData = {
+      admin: {
+        id: updatedAdmin.id,
+        username: updatedAdmin.username,
+        whatsapp: updatedAdmin.whatsapp || '6287846725184',
+        avatar_url: updatedAdmin.avatar_url || null
+      }
+    }
+
+    // Hanya terbitkan JWT baru bila token_version memang dirotasi pasca re-autentikasi
+    if (shouldRotateToken) {
+      responseData.token = signAdminToken(updatedAdmin)
+    }
 
     res.json({
       success: true,
       message: '✅ Profil akun admin berhasil diperbarui!',
-      data: {
-        token: newToken,
-        admin: {
-          id: updatedAdmin.id,
-          username: updatedAdmin.username,
-          whatsapp: updatedAdmin.whatsapp || '6287846725184',
-          avatar_url: updatedAdmin.avatar_url || null
-        }
-      }
+      data: responseData
     })
   } catch (err) {
     console.error('Error updating admin profile:', err.message)
@@ -1167,36 +1330,40 @@ router.put('/profile', async (req, res) => {
 
 // ─────────────────────────────────────────────
 // GET /api/admin/custom-orders
-// Mengambil daftar order kustom beserta bukti pembayarannya
+// Mengambil daftar order kustom berpaginasi beserta bukti pembayarannya
 // ─────────────────────────────────────────────
 router.get('/custom-orders', async (req, res) => {
   try {
+    const { page, limit, from, to } = parseListPagination(req.query)
+
     const { data: customOrders, error } = await supabase
       .from('custom_orders')
       .select('*')
       .order('created_at', { ascending: false })
+      .range(from, to)
 
     if (error) throw error
 
-    const orderIds = customOrders.map(o => o.id)
+    const orderIds = (customOrders || []).map(o => o.id)
     const paymentsMap = {}
     if (orderIds.length > 0) {
-      const { data: paymentsData } = await supabase
-        .from('payments')
-        .select('id, order_id, nama_pengirim, bank_pengirim, no_rekening, tanggal_transfer, nominal, catatan, bukti_url, status_verifikasi, created_at')
-        .in('order_id', orderIds)
-        .order('created_at', { ascending: false })
+      const paymentsData = await fetchInChunks(
+        'payments',
+        'id, order_id, nama_pengirim, bank_pengirim, no_rekening, tanggal_transfer, nominal, catatan, bukti_url, status_verifikasi, created_at',
+        'order_id',
+        orderIds,
+        { column: 'created_at', ascending: false }
+      )
 
-      if (paymentsData) {
-        const signedPayments = await signPaymentProofs(supabase, paymentsData)
-        signedPayments.forEach(p => {
-          if (!paymentsMap[p.order_id]) paymentsMap[p.order_id] = []
-          paymentsMap[p.order_id].push(p)
-        })
-      }
+      paymentsData.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      const signedPayments = await signPaymentProofs(supabase, paymentsData)
+      signedPayments.forEach(p => {
+        if (!paymentsMap[p.order_id]) paymentsMap[p.order_id] = []
+        paymentsMap[p.order_id].push(p)
+      })
     }
 
-    const data = customOrders.map(o => ({
+    const data = (customOrders || []).map(o => ({
       ...o,
       status: o.status === 'pending' ? 'pending_payment' : o.status,
       payments: paymentsMap[o.id] || []
@@ -1204,6 +1371,8 @@ router.get('/custom-orders', async (req, res) => {
 
     res.json({
       success: true,
+      page,
+      limit,
       count: data.length,
       data
     })

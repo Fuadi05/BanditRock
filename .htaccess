@@ -4,12 +4,18 @@ AddDefaultCharset UTF-8
 AddCharset UTF-8 .html .css .js .xml .txt .json
 
 # Blokir akses langsung ke file sensitif (tetap izinkan .well-known untuk AutoSSL)
-<FilesMatch "(^\.(env|git|htaccess|htpasswd|user\.ini)|(\.(sql|bak|backup|old|log|pem|key|ppk|rsa|zip|tar|gz))$)">
+<FilesMatch "(^\.(env|git|htaccess|htpasswd|user\.ini)|^(package(-lock)?\.json|id_(rsa|ed25519|ecdsa|dsa))$|(\.(sql|bak|backup|old|log|pem|key|ppk|rsa|zip|tar|gz))$)">
   Require all denied
 </FilesMatch>
 
+<IfModule mod_setenvif.c>
+  SetEnvIf X-Forwarded-Proto "(?i)^https$" PROXY_HTTPS=1
+</IfModule>
+
 <IfModule mod_headers.c>
-  Header always set Strict-Transport-Security "max-age=86400; includeSubDomains" env=HTTPS
+  RequestHeader set X-Forwarded-Proto "https" env=HTTPS
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=PROXY_HTTPS
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
@@ -37,13 +43,19 @@ AddCharset UTF-8 .html .css .js .xml .txt .json
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
-# Blokir akses ke direktori tersembunyi (kecuali .well-known) & cpanel-key
+# Paksa redirect HTTP ke HTTPS (sadar reverse proxy / X-Forwarded-Proto)
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Blokir akses ke direktori tersembunyi (kecuali .well-known), cpanel-key, & backend-express
 RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
 RewriteRule (^|/)cpanel-key(/|$) - [F,L]
+RewriteRule (^|/)backend-express(/|$) - [F,L]
 
-# Redirect .html extension to without .html
-RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.html [NC]
-RewriteRule ^ %1 [R=301,L]
+# Redirect .html extension to without .html (anchor satu slash awal untuk cegah open redirect //host)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/([^/.][^.]*)\.html [NC]
+RewriteRule ^ /%1 [R=301,L]
 
 # Internally serve .html file if the request without extension matches a file
 RewriteCond %{REQUEST_FILENAME}.html -f

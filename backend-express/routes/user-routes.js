@@ -9,13 +9,20 @@ const multer = require('multer')
 const supabase = require('../config/supabase')
 const {
   generateOrderId,
+  asTrimmedString,
   isValidOrderId,
   isValidPhone,
+  isValidIsoDate,
+  phonesMatch,
   validateFileMagicBytes,
-  maskPhone,
   maskName,
   maskStreetAddress
 } = require('../utils/security')
+const {
+  checkoutLimiter,
+  paymentLimiter,
+  trackSearchLimiter
+} = require('../middleware/rateLimiter')
 const {
   PROOFS_BUCKET,
   getFreshProducts,
@@ -24,6 +31,16 @@ const {
 } = require('../utils/storage')
 
 const router = express.Router()
+
+// Jangan cache respons sensitif (pesanan, tracking, pembayaran) di browser maupun proxy
+function noStore(req, res, next) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0')
+  res.setHeader('Pragma', 'no-cache')
+  next()
+}
+
+// Kunci per-order untuk mencegah race condition (TOCTOU) pada upload bukti pembayaran paralel
+const inFlightOrderPayments = new Set()
 
 // Kolom produk yang aman diekspos ke publik (TIDAK menyertakan harga_max / Harga Modal HPP)
 const PUBLIC_PRODUCT_COLUMNS = 'id, nama, kategori, harga_min, tipe_harga, deskripsi, deskripsi_singkat, ukuran, image_url, image_url_2, image_url_3, image_url_4, status_stok, is_active, created_at'
@@ -61,10 +78,20 @@ async function loadActiveProductsWithSales() {
 }
 
 // Konfigurasi multer: simpan file sementara di memori (buffer)
-// sebelum diverifikasi magic bytes dan di-upload ke Supabase Storage
+// Batas ketat pada seluruh field teks, jumlah part, dan nesting/array index
+// mencegah event-loop freeze di append-field dan OOM heap pada POST /api/pembayaran
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 }, // Maks 5 MB, 1 file
+  limits: {
+    fileSize: 5 * 1024 * 1024, // Maks 5 MB
+    files: 1,
+    fields: 20,
+    fieldSize: 16 * 1024, // Maks 16 KB per field teks
+    fieldNameSize: 100,
+    parts: 25,
+    fieldNestingDepth: 0,
+    fieldArrayIndexLimit: 0
+  },
   fileFilter: (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'application/pdf']
     if (allowedTypes.includes(file.mimetype)) {
@@ -102,34 +129,48 @@ router.get('/settings/whatsapp', async (req, res) => {
 // Query params: ?kategori=Eksterior
 // ─────────────────────────────────────────────
 router.get('/produk', async (req, res) => {
-  const kategoriFilter = req.query.kategori ? String(req.query.kategori).trim().slice(0, 100) : ''
-
-  const respond = (products, cacheState) => {
-    const filtered = kategoriFilter
-      ? products.filter(p => p.kategori === kategoriFilter)
-      : products
-    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
-    res.setHeader('X-Catalog-Cache', cacheState)
-    return res.json({
-      success: true,
-      count: filtered.length,
-      data: filtered
-    })
-  }
-
-  const fresh = getFreshProducts()
-  if (fresh) {
-    return respond(fresh, 'HIT')
-  }
-
   try {
+    const kategoriFilter = typeof req.query.kategori === 'string'
+      ? req.query.kategori.trim().slice(0, 100)
+      : ''
+
+    const respond = (products, cacheState) => {
+      const filtered = kategoriFilter
+        ? products.filter(p => p.kategori === kategoriFilter)
+        : products
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
+      res.setHeader('X-Catalog-Cache', cacheState)
+      return res.json({
+        success: true,
+        count: filtered.length,
+        data: filtered
+      })
+    }
+
+    const fresh = getFreshProducts()
+    if (fresh) {
+      return respond(fresh, 'HIT')
+    }
+
     const enriched = await loadActiveProductsWithSales()
     return respond(enriched, 'MISS')
   } catch (err) {
     console.error('Error GET /api/produk:', err.message)
     const stale = getStaleProducts()
     if (stale) {
-      return respond(stale, 'STALE')
+      const kategoriFilter = typeof req.query.kategori === 'string'
+        ? req.query.kategori.trim().slice(0, 100)
+        : ''
+      const filtered = kategoriFilter
+        ? stale.filter(p => p.kategori === kategoriFilter)
+        : stale
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
+      res.setHeader('X-Catalog-Cache', 'STALE')
+      return res.json({
+        success: true,
+        count: filtered.length,
+        data: filtered
+      })
     }
     res.status(500).json({
       success: false,
@@ -144,19 +185,19 @@ router.get('/produk', async (req, res) => {
 // Menarik detail spesifik satu produk publik
 // ─────────────────────────────────────────────
 router.get('/produk/:id', async (req, res) => {
-  const { id } = req.params
-
-  const fresh = getFreshProducts()
-  if (fresh) {
-    const hit = fresh.find(p => p.id === id)
-    if (hit) {
-      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
-      res.setHeader('X-Catalog-Cache', 'HIT')
-      return res.json({ success: true, data: hit })
-    }
-  }
-
   try {
+    const { id } = req.params
+
+    const fresh = getFreshProducts()
+    if (fresh) {
+      const hit = fresh.find(p => p.id === id)
+      if (hit) {
+        res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
+        res.setHeader('X-Catalog-Cache', 'HIT')
+        return res.json({ success: true, data: hit })
+      }
+    }
+
     const { data, error } = await supabase
       .from('products')
       .select(PUBLIC_PRODUCT_COLUMNS)
@@ -176,7 +217,7 @@ router.get('/produk/:id', async (req, res) => {
   } catch (err) {
     console.error('Error GET /api/produk/:id:', err.message)
     const stale = getStaleProducts()
-    const staleHit = stale && stale.find(p => p.id === id)
+    const staleHit = stale && stale.find(p => p.id === req.params.id)
     if (staleHit) {
       res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=600')
       res.setHeader('X-Catalog-Cache', 'STALE')
@@ -194,7 +235,7 @@ router.get('/produk/:id', async (req, res) => {
 // POST /api/order
 // Membuat pesanan baru (Sesi 1 — Produk Pasti / Keranjang)
 // ─────────────────────────────────────────────
-router.post('/order', async (req, res) => {
+router.post('/order', noStore, checkoutLimiter, async (req, res) => {
   try {
     const {
       nama_pembeli,
@@ -205,10 +246,10 @@ router.post('/order', async (req, res) => {
       desa,
       alamat_lengkap,
       items
-    } = req.body
+    } = req.body || {}
 
-    const cleanNama = String(nama_pembeli || '').trim()
-    const cleanTelepon = String(telepon || '').trim()
+    const cleanNama = asTrimmedString(nama_pembeli, 150) || ''
+    const cleanTelepon = asTrimmedString(telepon, 25) || ''
 
     // --- Validasi input ---
     if (!cleanNama || !cleanTelepon || !items || !Array.isArray(items) || items.length === 0) {
@@ -274,7 +315,7 @@ router.post('/order', async (req, res) => {
       return {
         product_id: item.product_id,
         qty,
-        ukuran: String(item.ukuran || item.size || '').trim().slice(0, 100),
+        ukuran: asTrimmedString(item.ukuran ?? item.size, 100) || '',
         harga_disepakati: hargaSatuan
       }
     })
@@ -296,11 +337,11 @@ router.post('/order', async (req, res) => {
           id: candidateId,
           nama_pembeli: cleanNama,
           telepon: cleanTelepon,
-          provinsi: provinsi ? String(provinsi).trim().slice(0, 100) : null,
-          kabupaten: kabupaten ? String(kabupaten).trim().slice(0, 100) : null,
-          kecamatan: kecamatan ? String(kecamatan).trim().slice(0, 100) : null,
-          desa: desa ? String(desa).trim().slice(0, 100) : null,
-          alamat_lengkap: alamat_lengkap ? String(alamat_lengkap).trim().slice(0, 500) : null,
+          provinsi: asTrimmedString(provinsi, 100) || null,
+          kabupaten: asTrimmedString(kabupaten, 100) || null,
+          kecamatan: asTrimmedString(kecamatan, 100) || null,
+          desa: asTrimmedString(desa, 100) || null,
+          alamat_lengkap: asTrimmedString(alamat_lengkap, 500) || null,
           total_tagihan: totalTagihan,
           status: 'pending_payment'
         })
@@ -365,7 +406,7 @@ router.post('/order', async (req, res) => {
 // GET /api/order/track/:id
 // Lacak pesanan secara real-time berdasarkan Order ID (dengan masking PII publik)
 // ─────────────────────────────────────────────
-router.get('/order/track/:id', async (req, res) => {
+router.get('/order/track/:id', noStore, trackSearchLimiter, async (req, res) => {
   try {
     const cleanId = String(req.params.id || '').trim().replace(/^#/, '')
 
@@ -382,7 +423,7 @@ router.get('/order/track/:id', async (req, res) => {
     if (cleanId.startsWith('BMA-K-')) {
       const result = await supabase
         .from('custom_orders')
-        .select('id, nama_pembeli, telepon, total_tagihan, status, created_at, nama_produk, deskripsi, provinsi, kabupaten, alamat_lengkap')
+        .select('id, nama_pembeli, total_tagihan, status, created_at, nama_produk, deskripsi, provinsi, kabupaten, alamat_lengkap')
         .eq('id', cleanId)
         .single()
 
@@ -392,7 +433,6 @@ router.get('/order/track/:id', async (req, res) => {
         order = {
           id: result.data.id,
           nama_pembeli: maskName(result.data.nama_pembeli),
-          telepon: maskPhone(result.data.telepon),
           has_address: hasAddress,
           alamat_lengkap: hasAddress ? maskStreetAddress(result.data.alamat_lengkap) : null,
           kabupaten: result.data.kabupaten || null,
@@ -419,7 +459,6 @@ router.get('/order/track/:id', async (req, res) => {
         .select(`
           id,
           nama_pembeli,
-          telepon,
           provinsi,
           kabupaten,
           alamat_lengkap,
@@ -442,7 +481,6 @@ router.get('/order/track/:id', async (req, res) => {
         order = {
           id: result.data.id,
           nama_pembeli: maskName(result.data.nama_pembeli),
-          telepon: maskPhone(result.data.telepon),
           has_address: hasAddress,
           alamat_lengkap: hasAddress ? maskStreetAddress(result.data.alamat_lengkap) : null,
           kabupaten: result.data.kabupaten || null,
@@ -480,10 +518,13 @@ router.get('/order/track/:id', async (req, res) => {
 // POST /api/pembayaran
 // Upload bukti transfer dan catat konfirmasi pembayaran
 // ─────────────────────────────────────────────
-router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
+router.post('/pembayaran', noStore, paymentLimiter, upload.single('bukti'), async (req, res) => {
+  let lockedOrderId = null
   try {
+    const body = req.body || {}
     const {
       order_id,
+      telepon_pembeli,
       nama_pengirim,
       bank_pengirim,
       no_rekening,
@@ -495,18 +536,31 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
       kecamatan,
       desa,
       alamat_lengkap
-    } = req.body
+    } = body
     const file = req.file
 
+    // Validasi tipe skalar string untuk mencegah crash / alokasi besar dari objek/array
+    const rawOrderId = asTrimmedString(order_id, 40)
+    const rawTeleponPembeli = asTrimmedString(telepon_pembeli, 25)
+    const rawBank = asTrimmedString(bank_pengirim, 100)
+    const rawNominal = asTrimmedString(nominal, 30)
+
     // --- Validasi input dasar ---
-    if (!order_id || !bank_pengirim || !nominal || !file) {
+    if (!rawOrderId || !rawBank || !rawNominal || !file) {
       return res.status(400).json({
         success: false,
-        message: 'Data tidak lengkap. Diperlukan: order_id, bank_pengirim, nominal, dan file bukti transfer.'
+        message: 'Data tidak lengkap. Diperlukan: order_id, telepon_pembeli, bank_pengirim, nominal, dan file bukti transfer.'
       })
     }
 
-    const cleanOrderId = String(order_id).trim().replace(/^#/, '')
+    if (!rawTeleponPembeli || !isValidPhone(rawTeleponPembeli)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nomor WhatsApp / telepon pemesan wajib diisi dengan format yang valid untuk verifikasi kepemilikan pesanan.'
+      })
+    }
+
+    const cleanOrderId = rawOrderId.replace(/^#/, '')
     if (!isValidOrderId(cleanOrderId)) {
       return res.status(400).json({
         success: false,
@@ -514,7 +568,7 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
       })
     }
 
-    // Validasi magic bytes (isi file asli, bukan sekadar header Content-Type)
+    // Validasi magic bytes & kesesuaian MIME (isi file asli, bukan sekadar header Content-Type)
     const verifiedFile = validateFileMagicBytes(file.buffer, file.mimetype, true)
     if (!verifiedFile.valid) {
       return res.status(400).json({
@@ -523,14 +577,14 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
       })
     }
 
-    const cleanNamaPengirim = nama_pengirim ? String(nama_pengirim).trim().slice(0, 150) : null
-    const cleanBank = String(bank_pengirim).trim().slice(0, 100)
-    const cleanNoRek = no_rekening ? String(no_rekening).trim().slice(0, 100) : null
-    const cleanTanggal = (tanggal_transfer && /^\d{4}-\d{2}-\d{2}$/.test(String(tanggal_transfer).trim()))
-      ? String(tanggal_transfer).trim()
+    const cleanNamaPengirim = asTrimmedString(nama_pengirim, 150) || null
+    const cleanBank = rawBank
+    const cleanNoRek = asTrimmedString(no_rekening, 100) || null
+    const cleanTanggal = (typeof tanggal_transfer === 'string' && isValidIsoDate(tanggal_transfer))
+      ? tanggal_transfer.trim()
       : null
-    const cleanCatatan = catatan ? String(catatan).trim().slice(0, 1000) : null
-    const parsedNominal = Number(String(nominal).replace(/[^0-9]/g, ''))
+    const cleanCatatan = asTrimmedString(catatan, 1000) || null
+    const parsedNominal = Number(rawNominal.replace(/[^0-9]/g, ''))
 
     // Validasi nominal SEBELUM upload file ke storage (mencegah error 22003 & orphan file)
     if (!Number.isSafeInteger(parsedNominal) || parsedNominal <= 0 || parsedNominal > 100000000000) {
@@ -540,13 +594,23 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
       })
     }
 
-    // --- Cek apakah order tersebut ada & statusnya masih bisa dibayar ---
+    // Cegah upload paralel bersamaan untuk order_id yang sama (mitigasi TOCTOU)
+    if (inFlightOrderPayments.has(cleanOrderId)) {
+      return res.status(429).json({
+        success: false,
+        message: 'Pengiriman bukti pembayaran untuk pesanan ini sedang diproses. Mohon tunggu sebentar.'
+      })
+    }
+    inFlightOrderPayments.add(cleanOrderId)
+    lockedOrderId = cleanOrderId
+
+    // --- Cek apakah order tersebut ada, cocok nomor telepon pemesannya, & statusnya masih bisa dibayar ---
     const isCustomOrder = cleanOrderId.startsWith('BMA-K-')
     const tableToCheck = isCustomOrder ? 'custom_orders' : 'orders'
 
     const { data: order, error: orderErr } = await supabase
       .from(tableToCheck)
-      .select('id, status, provinsi, kabupaten, kecamatan, desa, alamat_lengkap')
+      .select('id, telepon, status, provinsi, kabupaten, kecamatan, desa, alamat_lengkap')
       .eq('id', cleanOrderId)
       .single()
 
@@ -554,6 +618,14 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
       return res.status(404).json({
         success: false,
         message: `Order dengan ID "${cleanOrderId}" tidak ditemukan.`
+      })
+    }
+
+    // Verifikasi kepemilikan pesanan menggunakan nomor telepon pemesan (cegah pembajakan alamat / bukti palsu berbasis Order ID)
+    if (!phonesMatch(rawTeleponPembeli, order.telepon)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Nomor WhatsApp / telepon pemesan tidak cocok dengan data pesanan ini.'
       })
     }
 
@@ -582,7 +654,7 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
     }
 
     const hasExistingAddress = Boolean(order.alamat_lengkap && String(order.alamat_lengkap).trim())
-    const cleanAlamatInput = alamat_lengkap ? String(alamat_lengkap).trim().slice(0, 500) : ''
+    const cleanAlamatInput = asTrimmedString(alamat_lengkap, 500) || ''
     if (!hasExistingAddress && !cleanAlamatInput) {
       return res.status(400).json({
         success: false,
@@ -612,7 +684,7 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
     const storedProofPath = fileName
 
     // --- Simpan data pembayaran lengkap ke tabel payments ---
-    const { error: payErr } = await supabase
+    const { data: insertedPay, error: payErr } = await supabase
       .from('payments')
       .insert({
         order_id: cleanOrderId,
@@ -625,32 +697,71 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
         bukti_url: storedProofPath,
         status_verifikasi: false
       })
+      .select('id')
+      .single()
 
-    if (payErr) {
-      console.error('Supabase payments insert error:', payErr.message)
+    if (payErr || !insertedPay) {
+      console.error('Supabase payments insert error:', payErr ? payErr.message : 'no row returned')
       await supabase.storage.from(PROOFS_BUCKET).remove([fileName])
-      throw payErr
+      throw payErr || new Error('Gagal mencatat pembayaran.')
     }
 
-    // --- Ubah status order menjadi "waiting_verification" ---
-    // Keamanan: HANYA isi alamat jika pesanan belum memiliki alamat (cegah pembajakan alamat pengiriman)
+    // Verifikasi ulang batas maks 2 bukti pending pasca-insert (mencegah bypass multi-worker)
+    const { count: postInsertCount, error: postCountErr } = await supabase
+      .from('payments')
+      .select('id', { count: 'exact', head: true })
+      .eq('order_id', cleanOrderId)
+      .eq('status_verifikasi', false)
+
+    if (!postCountErr && (postInsertCount || 0) > 2) {
+      await supabase.from('payments').delete().eq('id', insertedPay.id)
+      await supabase.storage.from(PROOFS_BUCKET).remove([fileName])
+      return res.status(429).json({
+        success: false,
+        message: 'Bukti transfer untuk pesanan ini sudah mencapai batas pengiriman menunggu verifikasi.'
+      })
+    }
+
+    // --- Ubah status order menjadi "waiting_verification" secara kondisional ---
+    // Keamanan: Wajib cek status masih dalam allowedPaymentStatuses (cegah menimpa paid/cancelled/shipped)
+    // dan HANYA isi alamat jika alamat_lengkap masih NULL di database.
     const orderUpdates = { status: 'waiting_verification' }
-    if (!hasExistingAddress && cleanAlamatInput) {
+    const shouldWriteAddress = !hasExistingAddress && Boolean(cleanAlamatInput)
+    if (shouldWriteAddress) {
       orderUpdates.alamat_lengkap = cleanAlamatInput
-      if (provinsi && String(provinsi).trim()) orderUpdates.provinsi = String(provinsi).trim().slice(0, 100)
-      if (kabupaten && String(kabupaten).trim()) orderUpdates.kabupaten = String(kabupaten).trim().slice(0, 100)
-      if (kecamatan && String(kecamatan).trim()) orderUpdates.kecamatan = String(kecamatan).trim().slice(0, 100)
-      if (desa && String(desa).trim()) orderUpdates.desa = String(desa).trim().slice(0, 100)
+      const cleanProv = asTrimmedString(provinsi, 100)
+      const cleanKab = asTrimmedString(kabupaten, 100)
+      const cleanKec = asTrimmedString(kecamatan, 100)
+      const cleanDesa = asTrimmedString(desa, 100)
+      if (cleanProv) orderUpdates.provinsi = cleanProv
+      if (cleanKab) orderUpdates.kabupaten = cleanKab
+      if (cleanKec) orderUpdates.kecamatan = cleanKec
+      if (cleanDesa) orderUpdates.desa = cleanDesa
     }
 
-    const { error: updateErr } = await supabase
+    let orderUpdateQuery = supabase
       .from(tableToCheck)
       .update(orderUpdates)
       .eq('id', cleanOrderId)
+      .in('status', allowedPaymentStatuses)
 
-    if (updateErr) {
-      console.error(`Supabase ${tableToCheck} update error:`, updateErr.message)
-      throw updateErr
+    if (shouldWriteAddress) {
+      orderUpdateQuery = orderUpdateQuery.is('alamat_lengkap', null)
+    }
+
+    const { data: updatedOrders, error: updateErr } = await orderUpdateQuery.select('id')
+
+    if (updateErr || !Array.isArray(updatedOrders) || updatedOrders.length === 0) {
+      await supabase.from('payments').delete().eq('id', insertedPay.id)
+      await supabase.storage.from(PROOFS_BUCKET).remove([fileName])
+      if (updateErr) {
+        console.error(`Supabase ${tableToCheck} update error:`, updateErr.message)
+        throw updateErr
+      }
+      return res.status(409).json({
+        success: false,
+        message: 'Status atau alamat pesanan telah berubah saat bukti diproses. Silakan muat ulang dan cek status pesanan Anda.'
+      })
     }
 
     res.status(201).json({
@@ -670,6 +781,10 @@ router.post('/pembayaran', upload.single('bukti'), async (req, res) => {
       success: false,
       message: 'Gagal mengupload bukti pembayaran.'
     })
+  } finally {
+    if (lockedOrderId) {
+      inFlightOrderPayments.delete(lockedOrderId)
+    }
   }
 })
 

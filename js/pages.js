@@ -1213,6 +1213,8 @@
         e.preventDefault();
         const nama = document.getElementById('input-nama').value.trim();
         const noOrder = document.getElementById('input-no-order').value.trim().replace(/^#/, '');
+        const teleponPembeliEl = document.getElementById('input-telepon-pemesan');
+        const teleponPembeli = teleponPembeliEl ? teleponPembeliEl.value.trim() : '';
         const bankPengirim = document.getElementById('input-bank').value.trim();
         const tanggalTransfer = document.getElementById('input-tanggal').value;
         const rawNominal = document.getElementById('input-nominal').value.replace(/\D/g, '');
@@ -1221,6 +1223,10 @@
         const alamatLengkap = alamatEl ? alamatEl.value.trim() : '';
         const catatan = document.getElementById('input-catatan').value.trim();
 
+        if (!teleponPembeli) {
+          alert('Harap isi No. WhatsApp / Telepon Pemesan sesuai saat checkout.');
+          return;
+        }
         if (!orderHasRecordedAddress && !alamatLengkap) {
           alert('Harap lengkapi Alamat Lengkap Pengiriman terlebih dahulu.');
           return;
@@ -1232,6 +1238,7 @@
 
         const formData = new FormData();
         formData.append('order_id', noOrder);
+        formData.append('telepon_pembeli', teleponPembeli);
         formData.append('nama_pengirim', nama);
         formData.append('bank_pengirim', bankPengirim);
         formData.append('no_rekening', noRekening);

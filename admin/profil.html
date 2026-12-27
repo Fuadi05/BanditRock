@@ -97,7 +97,7 @@
               </div>
 
               <div style="grid-column: 1 / -1;">
-                <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Password Saat Ini (Wajib diisi jika ingin mengubah password)</label>
+                <label style="font-size: 12px; font-weight: 600; color: #64748B; display: block; margin-bottom: 8px;">Password Saat Ini (Wajib diisi jika mengubah username, No WhatsApp, atau password)</label>
                 <input type="password" id="admin-current-password" class="form-control" autocomplete="current-password" placeholder="Masukkan password saat ini" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 14px; color: #1E293B;">
               </div>
 
@@ -172,6 +172,8 @@
       }
     }
 
+    let initialProfile = { username: '', whatsapp: '' };
+
     async function loadProfileData() {
       try {
         const res = await fetch(`${API_BASE}/admin/profile`, {
@@ -181,8 +183,11 @@
         if (handleApiAuthError(res, json)) return;
 
         if (json.success && json.data) {
-          document.getElementById('admin-username').value = json.data.username || '';
-          document.getElementById('admin-wa').value = json.data.whatsapp || '6287846725184';
+          const loadedUsername = json.data.username || '';
+          const loadedWa = json.data.whatsapp || '6287846725184';
+          initialProfile = { username: loadedUsername, whatsapp: loadedWa };
+          document.getElementById('admin-username').value = loadedUsername;
+          document.getElementById('admin-wa').value = loadedWa;
           
           const safeAvatar = sanitizeUrl(json.data.avatar_url, '');
           if (safeAvatar) {
@@ -219,19 +224,28 @@
         return;
       }
 
+      const usernameChanged = username !== initialProfile.username;
+      const whatsappChanged = whatsapp !== initialProfile.whatsapp;
+      const requiresReauth = Boolean(password) || usernameChanged || whatsappChanged;
+
       if (password || confirmPassword) {
-        if (!current_password) {
-          showAlert('Masukkan Password Saat Ini untuk mengubah password.', 'error');
-          return;
-        }
         if (password !== confirmPassword) {
           showAlert('Password dan Konfirmasi Password tidak cocok.', 'error');
           return;
         }
-        if (password.length < 8) {
-          showAlert('Password baru minimal 8 karakter.', 'error');
+        if (password.trim().length < 8) {
+          showAlert('Password baru minimal 8 karakter (bukan spasi saja).', 'error');
           return;
         }
+        if (new TextEncoder().encode(password).length > 72) {
+          showAlert('Password baru maksimal 72 byte UTF-8.', 'error');
+          return;
+        }
+      }
+
+      if (requiresReauth && !current_password) {
+        showAlert('Masukkan Password Saat Ini untuk mengubah username, No WhatsApp, atau password.', 'error');
+        return;
       }
 
       btnSave.disabled = true;
@@ -245,7 +259,7 @@
           body: JSON.stringify({
             username,
             whatsapp,
-            current_password: password ? current_password : undefined,
+            current_password: requiresReauth ? current_password : undefined,
             password: password || undefined,
             avatar_url: avatar_url || undefined
           })
@@ -255,6 +269,7 @@
 
         if (json.success) {
           showAlert('Profil berhasil diperbarui!', 'success');
+          initialProfile = { username, whatsapp };
           document.getElementById('admin-current-password').value = '';
           document.getElementById('admin-password').value = '';
           document.getElementById('admin-confirm-password').value = '';

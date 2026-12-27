@@ -19,25 +19,51 @@ function generateOrderId(prefix = 'BMA') {
   return `${prefix}-${dateStr}-${suffix}`
 }
 
+function asTrimmedString(val, maxLen = 500) {
+  if (typeof val !== 'string') return null
+  return val.trim().slice(0, maxLen)
+}
+
 function isValidOrderId(id) {
-  return /^BMA-(K-)?\d{8}-[A-Z0-9]{3,10}$/i.test(String(id || '').trim())
+  if (typeof id !== 'string') return false
+  return /^BMA-(K-)?\d{8}-[A-Z0-9]{3,10}$/i.test(id.trim())
 }
 
 function isValidPhone(phone) {
-  const clean = String(phone || '').trim()
+  if (typeof phone !== 'string') return false
+  const clean = phone.trim()
   if (clean.length < 8 || clean.length > 25) return false
   return /^[0-9+\-\s()]+$/.test(clean) && clean.replace(/\D/g, '').length >= 8
 }
 
+function normalizePhoneDigits(phone) {
+  if (typeof phone !== 'string') return ''
+  let digits = phone.replace(/\D/g, '')
+  if (digits.startsWith('0')) {
+    digits = '62' + digits.slice(1)
+  }
+  return digits
+}
+
+function phonesMatch(inputPhone, storedPhone) {
+  const a = normalizePhoneDigits(inputPhone)
+  const b = normalizePhoneDigits(storedPhone)
+  if (a.length < 8 || b.length < 8 || a.length !== b.length) return false
+  return crypto.timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'))
+}
+
 function isValidIsoDate(val) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(val || '').trim())) return false
-  const [y, m, d] = String(val).trim().split('-').map(Number)
+  if (typeof val !== 'string') return false
+  const trimmed = val.trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return false
+  const [y, m, d] = trimmed.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d))
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
 }
 
 function isValidYearMonth(val) {
-  return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(val || '').trim())
+  if (typeof val !== 'string') return false
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(val.trim())
 }
 
 /**
@@ -49,9 +75,16 @@ function validateFileMagicBytes(buffer, declaredMime, allowPdf = false) {
     return { valid: false, reason: 'File kosong atau rusak.' }
   }
 
+  const normalizedDeclared = typeof declaredMime === 'string'
+    ? declaredMime.trim().toLowerCase()
+    : ''
+
   // JPEG: FF D8 FF
   const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
   if (isJpeg) {
+    if (normalizedDeclared && !['image/jpeg', 'image/jpg'].includes(normalizedDeclared)) {
+      return { valid: false, reason: 'Tipe MIME file tidak sesuai dengan isi gambar JPEG.' }
+    }
     return { valid: true, mime: 'image/jpeg', ext: 'jpg' }
   }
 
@@ -66,6 +99,9 @@ function validateFileMagicBytes(buffer, declaredMime, allowPdf = false) {
     buffer[6] === 0x1a &&
     buffer[7] === 0x0a
   if (isPng) {
+    if (normalizedDeclared && normalizedDeclared !== 'image/png') {
+      return { valid: false, reason: 'Tipe MIME file tidak sesuai dengan isi gambar PNG.' }
+    }
     return { valid: true, mime: 'image/png', ext: 'png' }
   }
 
@@ -74,6 +110,9 @@ function validateFileMagicBytes(buffer, declaredMime, allowPdf = false) {
     buffer.slice(0, 4).toString('ascii') === 'RIFF' &&
     buffer.slice(8, 12).toString('ascii') === 'WEBP'
   if (isWebp) {
+    if (normalizedDeclared && normalizedDeclared !== 'image/webp') {
+      return { valid: false, reason: 'Tipe MIME file tidak sesuai dengan isi gambar WEBP.' }
+    }
     return { valid: true, mime: 'image/webp', ext: 'webp' }
   }
 
@@ -81,6 +120,9 @@ function validateFileMagicBytes(buffer, declaredMime, allowPdf = false) {
   if (allowPdf) {
     const isPdf = buffer.slice(0, 5).toString('ascii') === '%PDF-'
     if (isPdf) {
+      if (normalizedDeclared && normalizedDeclared !== 'application/pdf') {
+        return { valid: false, reason: 'Tipe MIME file tidak sesuai dengan dokumen PDF.' }
+      }
       return { valid: true, mime: 'application/pdf', ext: 'pdf' }
     }
   }
@@ -98,7 +140,8 @@ function validateFileMagicBytes(buffer, declaredMime, allowPdf = false) {
  */
 function sanitizeHttpUrl(rawUrl, allowRelative = false) {
   if (rawUrl === null || rawUrl === undefined) return ''
-  const str = String(rawUrl).trim()
+  if (typeof rawUrl !== 'string') return null
+  const str = rawUrl.trim()
   if (!str) return ''
   if (str.length > 500 || /[\u0000-\u001F\u007F"'<>]/.test(str)) {
     return null
@@ -147,8 +190,11 @@ function maskStreetAddress(address) {
 
 module.exports = {
   generateOrderId,
+  asTrimmedString,
   isValidOrderId,
   isValidPhone,
+  normalizePhoneDigits,
+  phonesMatch,
   isValidIsoDate,
   isValidYearMonth,
   validateFileMagicBytes,

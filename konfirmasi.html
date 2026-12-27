@@ -172,6 +172,15 @@
                 <div id="order-lookup-box" aria-live="polite" style="display:none; margin-top:12px; padding:14px 16px; border-radius:var(--radius-sm); border:1px solid #cbd5e1; background:#f8fafc; font-size:13px;"></div>
               </div>
 
+              <!-- No Telepon Pemesan (Verifikasi Kepemilikan Pesanan) -->
+              <div style="grid-column: 1 / -1;">
+                <label for="input-telepon-pemesan" style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px; text-transform:uppercase; letter-spacing:0.5px;">
+                  <i data-lucide="phone" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:4px;"></i>No. WhatsApp / Telepon Pemesan *
+                </label>
+                <input id="input-telepon-pemesan" name="telepon_pembeli" type="tel" autocomplete="tel" required placeholder="Contoh: 081234567890 (sesuai saat checkout)" class="bm-input">
+                <div style="font-size:12px; color:var(--gray-text); margin-top:4px;">Digunakan untuk memverifikasi kepemilikan nomor order Anda.</div>
+              </div>
+
               <!-- Nama -->
               <div>
                 <label for="input-nama" style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px; text-transform:uppercase; letter-spacing:0.5px;">

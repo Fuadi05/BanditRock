@@ -24,26 +24,48 @@ const cors = require('cors')
 const userRoutes = require('./routes/user-routes')
 const adminRoutes = require('./routes/admin-routes')
 
-// Import rate limiters
-const {
-  apiLimiter,
-  checkoutLimiter,
-  paymentLimiter,
-  loginLimiter,
-  trackSearchLimiter,
-  adminActionLimiter
-} = require('./middleware/rateLimiter')
+// Import rate limiters (limiter spesifik per-route dipasang langsung di dalam router-nya)
+const { apiLimiter } = require('./middleware/rateLimiter')
 
 // Inisialisasi Express
 const app = express()
 const PORT = process.env.PORT || 3000
+const IS_PASSENGER = Boolean(
+  process.env.PASSENGER_BASE_URI ||
+  process.env.PASSENGER_APP_ENV ||
+  process.env.IN_PASSENGER
+)
 // Fail-closed: mode produksi aktif secara default; development hanya aktif jika eksplisit & bukan di lingkungan Passenger
-const IS_DEVELOPMENT = !process.env.PASSENGER_BASE_URI && String(process.env.NODE_ENV || '').trim().toLowerCase() === 'development'
+const IS_DEVELOPMENT = !IS_PASSENGER && String(process.env.NODE_ENV || '').trim().toLowerCase() === 'development'
 
-// Trust tepat 1 hop reverse proxy (cPanel Apache/LiteSpeed Passenger)
-// agar deteksi IP pada express-rate-limit akurat dan tidak bisa di-spoof via X-Forwarded-For
-app.set('trust proxy', 1)
+// Nonaktifkan extended qs query parser (hanya gunakan parser flat sederhana)
+// Mencegah injeksi objek query seperti ?kategori[toString]=1
+app.set('query parser', 'simple')
+
+// Konfigurasi trust proxy secara kondisional agar X-Forwarded-For tidak dapat di-spoof
+// saat server diakses langsung tanpa reverse proxy.
+function resolveTrustProxy() {
+  if (process.env.TRUST_PROXY !== undefined && String(process.env.TRUST_PROXY).trim() !== '') {
+    const raw = String(process.env.TRUST_PROXY).trim().toLowerCase()
+    if (raw === 'false' || raw === '0') return false
+    if (raw === 'true') return 1
+    const hops = Number(raw)
+    if (Number.isInteger(hops) && hops >= 0) return hops
+    return false
+  }
+  return IS_PASSENGER ? 1 : false
+}
+
+app.set('trust proxy', resolveTrustProxy())
 app.disable('x-powered-by')
+
+function isRequestHttps(req) {
+  if (req.secure) return true
+  if (!app.get('trust proxy')) return false
+  const proto = String(req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase()
+  const ssl = String(req.get('x-forwarded-ssl') || req.get('front-end-https') || '').trim().toLowerCase()
+  return proto === 'https' || ssl === 'on'
+}
 
 // ═══════════════════════════════════════
 // MIDDLEWARE GLOBAL & SECURITY HEADERS
@@ -56,7 +78,33 @@ app.use((req, res, next) => {
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site')
   res.setHeader('Permissions-Policy', 'camera=(), geolocation=(), microphone=()')
   res.setHeader('Vary', 'Origin, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site')
+  if (isRequestHttps(req)) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+  }
   next()
+})
+
+// Tolak URL dengan slash berulang (//) sebelum middleware/router apa pun
+// Mencegah bypass path-scoped middleware atau perbedaan parsing antar router
+app.use((req, res, next) => {
+  const rawPath = (req.url || '/').split('?')[0]
+  if (rawPath.includes('//')) {
+    return res.status(400).json({
+      success: false,
+      message: 'Format URL tidak valid.'
+    })
+  }
+  next()
+})
+
+// Penegakan HTTPS di mode produksi (kecuali dinonaktifkan eksplisit via ALLOW_INSECURE_HTTP=true)
+app.use((req, res, next) => {
+  if (IS_DEVELOPMENT || process.env.ALLOW_INSECURE_HTTP === 'true') return next()
+  if (isRequestHttps(req)) return next()
+  return res.status(426).json({
+    success: false,
+    message: 'Koneksi API wajib menggunakan HTTPS.'
+  })
 })
 
 // Fetch Metadata Resource Isolation (tolak request cross-site berbahaya sebelum autentikasi)
@@ -104,39 +152,17 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }))
 
-// Jangan cache respons sensitif (admin & tracking order) di browser maupun proxy
-app.use(['/api/admin', '/api/order', '/api/pembayaran'], (req, res, next) => {
-  res.setHeader('Cache-Control', 'no-store, max-age=0')
-  res.setHeader('Pragma', 'no-cache')
-  next()
-})
-
 // Parse body request format JSON & URL-encoded (batas ketat 256 KB; upload file pakai multer)
 app.use(express.json({ limit: '256kb' }))
-app.use(express.urlencoded({ extended: true, limit: '256kb' }))
+app.use(express.urlencoded({ extended: false, limit: '256kb' }))
 
 
 // ═══════════════════════════════════════
-// RATE LIMITER (global + per-route sensitif)
+// RATE LIMITER GLOBAL (/api)
+// Limiter per-route & header Cache-Control: no-store dipasang langsung di masing-masing router
 // ═══════════════════════════════════════
 
 app.use('/api', apiLimiter)
-
-// Batasi khusus PEMBUATAN pesanan baru (POST)
-app.post('/api/order', checkoutLimiter)
-
-// Batasi endpoint upload bukti bayar
-app.post('/api/pembayaran', paymentLimiter)
-
-// Batasi percobaan login admin (anti brute-force)
-app.post('/api/admin/login', loginLimiter)
-
-// Batasi upload & pembaruan profil admin
-app.post('/api/admin/upload', adminActionLimiter)
-app.put('/api/admin/profile', adminActionLimiter)
-
-// Batasi pelacakan pesanan (anti enumerasi Order ID)
-app.use('/api/order/track', trackSearchLimiter)
 
 
 // ═══════════════════════════════════════
@@ -158,7 +184,7 @@ app.get('/', (req, res) => {
   res.json({
     success: true,
     message: '🪨 Batu Merapi API — Server berjalan!',
-    version: '1.2.0'
+    version: '1.2.1'
   })
 })
 
@@ -171,10 +197,20 @@ app.get('/', (req, res) => {
 app.use((err, req, res, next) => {
   console.error('❌ Unhandled Error:', err.message)
 
-  if (err.code === 'LIMIT_FILE_SIZE') {
+  if (err.code === 'LIMIT_FILE_SIZE' || err.code === 'LIMIT_FIELD_VALUE') {
     return res.status(413).json({
       success: false,
-      message: '📁 Ukuran file terlalu besar. Maksimal 5 MB.'
+      message: '📁 Ukuran file atau input terlalu besar. Maksimal file 5 MB.'
+    })
+  }
+
+  if (
+    err.name === 'MulterError' ||
+    ['LIMIT_PART_COUNT', 'LIMIT_FIELD_COUNT', 'LIMIT_FIELD_KEY', 'LIMIT_FILE_COUNT', 'LIMIT_UNEXPECTED_FILE'].includes(err.code)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Format atau jumlah field upload multipart tidak valid.'
     })
   }
 
@@ -210,11 +246,22 @@ app.use((err, req, res, next) => {
 // JALANKAN SERVER
 // ═══════════════════════════════════════
 
-app.listen(PORT, () => {
-  console.log('')
-  console.log('🪨 ════════════════════════════════════════')
-  console.log('   BATU MERAPI API SERVER')
-  console.log(`   🟢 Berjalan di: http://localhost:${PORT}`)
-  console.log('🪨 ════════════════════════════════════════')
-  console.log('')
-})
+const LISTEN_HOST = process.env.HOST || (IS_PASSENGER ? undefined : '127.0.0.1')
+
+if (process.env.BANDITROCK_TEST_MODE !== '1') {
+  const onListen = () => {
+    console.log('')
+    console.log('🪨 ════════════════════════════════════════')
+    console.log('   BATU MERAPI API SERVER')
+    console.log(`   🟢 Berjalan di: http://${LISTEN_HOST || 'localhost'}:${PORT}`)
+    console.log('🪨 ════════════════════════════════════════')
+    console.log('')
+  }
+  if (LISTEN_HOST) {
+    app.listen(PORT, LISTEN_HOST, onListen)
+  } else {
+    app.listen(PORT, onListen)
+  }
+}
+
+module.exports = app

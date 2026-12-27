@@ -70,9 +70,37 @@ function extractProofObjectPath(rawBuktiUrl) {
   return null
 }
 
+const SIGNED_URL_BATCH_SIZE = 50
+const SIGNED_URL_FALLBACK_CONCURRENCY = 5
+
+function chunkArray(list, size) {
+  if (!Array.isArray(list) || list.length === 0) return []
+  const step = Math.max(1, Number(size) || 50)
+  const chunks = []
+  for (let i = 0; i < list.length; i += step) {
+    chunks.push(list.slice(i, i + step))
+  }
+  return chunks
+}
+
+async function runWithConcurrency(items, concurrency, worker) {
+  let nextIdx = 0
+  const limit = Math.max(1, Math.min(concurrency, items.length))
+  const runners = Array.from({ length: limit }, async () => {
+    while (nextIdx < items.length) {
+      const idx = nextIdx++
+      await worker(items[idx])
+    }
+  })
+  await Promise.all(runners)
+}
+
 /**
  * Mengubah `bukti_url` pada daftar objek pembayaran menjadi signed URL berbatas waktu
  * (khusus endpoint admin yang sudah terautentikasi).
+ * - Batch dipecah per 50 path untuk mencegah kegagalan/timeout batch besar
+ * - Fallback dibatasi maksimum 5 request paralel (mencegah badai Promise.all)
+ * - File PDF selalu ditandatangani dengan { download: true } (Content-Disposition: attachment)
  */
 async function signPaymentProofs(supabase, payments) {
   if (!Array.isArray(payments) || payments.length === 0) return payments || []
@@ -81,31 +109,63 @@ async function signPaymentProofs(supabase, payments) {
   const uniquePaths = [...new Set(pathEntries.filter(Boolean))]
   if (uniquePaths.length === 0) return payments
 
-  const signedMap = {}
-  try {
-    const { data, error } = await supabase.storage
-      .from(PROOFS_BUCKET)
-      .createSignedUrls(uniquePaths, SIGNED_URL_TTL_SECONDS)
+  const pdfPaths = uniquePaths.filter(p => /\.pdf$/i.test(p))
+  const inlinePaths = uniquePaths.filter(p => !/\.pdf$/i.test(p))
 
-    if (!error && Array.isArray(data)) {
-      data.forEach(item => {
-        if (item && item.path && item.signedUrl) {
-          signedMap[item.path] = item.signedUrl
+  const signedMap = {}
+  let failedCount = 0
+
+  async function signGroup(paths, forceDownload) {
+    const signOpts = forceDownload ? { download: true } : undefined
+    const chunks = chunkArray(paths, SIGNED_URL_BATCH_SIZE)
+
+    for (const chunk of chunks) {
+      try {
+        const { data, error } = await supabase.storage
+          .from(PROOFS_BUCKET)
+          .createSignedUrls(chunk, SIGNED_URL_TTL_SECONDS, signOpts)
+
+        if (!error && Array.isArray(data)) {
+          data.forEach(item => {
+            if (item && item.path && item.signedUrl) {
+              signedMap[item.path] = item.signedUrl
+            } else {
+              failedCount += 1
+            }
+          })
+          continue
+        }
+
+        if (error) {
+          console.warn('Batch createSignedUrls gagal, beralih ke fallback terbatas:', error.message)
+        }
+      } catch (err) {
+        console.warn('Exception createSignedUrls batch, beralih ke fallback terbatas:', err.message)
+      }
+
+      // Fallback dengan concurrency terbatas agar tidak membanjiri Supabase Storage
+      await runWithConcurrency(chunk, SIGNED_URL_FALLBACK_CONCURRENCY, async (objPath) => {
+        try {
+          const { data: singleData, error: singleErr } = await supabase.storage
+            .from(PROOFS_BUCKET)
+            .createSignedUrl(objPath, SIGNED_URL_TTL_SECONDS, signOpts)
+          if (!singleErr && singleData && singleData.signedUrl) {
+            signedMap[objPath] = singleData.signedUrl
+          } else {
+            failedCount += 1
+          }
+        } catch (_) {
+          failedCount += 1
         }
       })
-    } else {
-      // Fallback per file jika batch error
-      await Promise.all(uniquePaths.map(async (objPath) => {
-        const { data: singleData } = await supabase.storage
-          .from(PROOFS_BUCKET)
-          .createSignedUrl(objPath, SIGNED_URL_TTL_SECONDS)
-        if (singleData && singleData.signedUrl) {
-          signedMap[objPath] = singleData.signedUrl
-        }
-      }))
     }
-  } catch (err) {
-    console.error('Gagal membuat signed URL bukti transfer:', err.message)
+  }
+
+  await signGroup(inlinePaths, false)
+  await signGroup(pdfPaths, true)
+
+  if (failedCount > 0) {
+    console.error(`Gagal menandatangani ${failedCount} dari ${uniquePaths.length} bukti transfer di bucket ${PROOFS_BUCKET}.`)
   }
 
   return payments.map((p, idx) => {
@@ -122,6 +182,7 @@ module.exports = {
   PRODUCTS_BUCKET,
   PROOFS_BUCKET,
   SIGNED_URL_TTL_SECONDS,
+  chunkArray,
   getFreshProducts,
   getStaleProducts,
   setCachedProducts,

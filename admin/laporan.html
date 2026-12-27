@@ -220,9 +220,11 @@
         return alert("Tidak ada data untuk diekspor!");
       }
       
-      // Sanitasi CSV Formula Injection (cegah eksekusi rumus =, +, -, @, tab, CR di Excel/Sheets)
+      // Sanitasi CSV Formula Injection (cegah eksekusi rumus =, +, -, @, tab, CR baik di awal sel
+      // maupun setelah pemisah ';' / newline pada Excel berbahasa Indonesia / locale titik-koma)
       const csvEscape = (val) => {
-        let str = String(val ?? '');
+        let str = String(val ?? '').replace(/\r?\n/g, ' ');
+        str = str.replace(/([;\t])(\s*)([=+\-@])/g, "$1$2'$3");
         if (/^[\s]*[=+\-@\t\r]/.test(str)) {
           str = "'" + str;
         }
