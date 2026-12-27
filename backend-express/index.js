@@ -33,9 +33,13 @@ const PORT = process.env.PORT || 3000
 const IS_PASSENGER = Boolean(
   process.env.PASSENGER_BASE_URI ||
   process.env.PASSENGER_APP_ENV ||
-  process.env.IN_PASSENGER
+  process.env.IN_PASSENGER ||
+  process.env.LSNODE_ROOT ||
+  process.env.LSNODE_SOCKET ||
+  process.env.LSNODE_STARTUP_FILE ||
+  process.env.CL_APP_ROOT
 )
-// Fail-closed: mode produksi aktif secara default; development hanya aktif jika eksplisit & bukan di lingkungan Passenger
+// Fail-closed: mode produksi aktif secara default; development hanya aktif jika eksplisit & bukan di lingkungan Passenger/LiteSpeed
 const IS_DEVELOPMENT = !IS_PASSENGER && String(process.env.NODE_ENV || '').trim().toLowerCase() === 'development'
 
 // Nonaktifkan extended qs query parser (hanya gunakan parser flat sederhana)
